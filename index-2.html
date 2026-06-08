@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Permis Israël 🇮🇱</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <style>* { box-sizing: border-box; margin: 0; padding: 0; }</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+
+
+// ====================== BANQUE DE QUESTIONS (354) ======================
+const QUESTIONS = [
+  {cat:"feux",q:"Le feu est rouge. Devez-vous vous arrêter ?",v:true,s:"redlight",e:"Un feu rouge impose l'arrêt complet derrière la ligne d'arrêt. On repart uniquement au vert."},
+  {cat:"feux",q:"Le feu passe à l'orange clignotant. Devez-vous obligatoirement vous arrêter ?",v:false,s:"orangeblink",e:"L'orange clignotant signifie prudence : on ralentit et on cède le passage si besoin, sans arrêt obligatoire."},
+  {cat:"feux",q:"Feu vert mais un piéton traverse encore. Devez-vous le laisser passer ?",v:true,s:"pedestrian",e:"Le piéton déjà engagé garde la priorité même si votre feu passe au vert. La sécurité prime."},
+  {cat:"feux",q:"Feu orange fixe : devez-vous accélérer pour passer avant le rouge ?",v:false,s:"orangefix",e:"L'orange fixe signifie « arrêtez-vous si vous le pouvez sans danger ». On n'accélère jamais pour griller le feu."},
+  {cat:"feux",q:"Au feu rouge, tourner à droite n'est permis que si un panneau ou une flèche l'autorise. Vrai ?",v:true,s:"rightturn",e:"En Israël on ne tourne à droite au rouge que si une flèche verte ou un panneau l'autorise explicitement."},
+  {cat:"feux",q:"Feu de signalisation éteint (en panne) : appliquez-vous les règles de priorité par défaut ?",v:true,s:"brokenlight",e:"Si le feu est hors service, on applique la signalisation présente et la priorité à droite."},
+  {cat:"feux",q:"Flèche verte vers la gauche uniquement : pouvez-vous aller tout droit ?",v:false,s:"greenarrow",e:"Une flèche verte directionnelle n'autorise que le mouvement indiqué, ici tourner à gauche."},
+  {cat:"feux",q:"Le feu passe du vert à l'orange alors que vous êtes déjà engagé dans le carrefour. Continuez-vous pour dégager ?",v:true,s:"orangefix",e:"Si vous êtes déjà engagé, vous dégagez l'intersection en sécurité plutôt que de freiner brusquement au milieu."},
+  {cat:"feux",q:"Une flèche rouge vous interdit de tourner dans cette direction. Vrai ?",v:true,s:"redlight",e:"La flèche rouge interdit le mouvement dans la direction indiquée, même si le reste du carrefour est vert."},
+  {cat:"feux",q:"Feu vert pour aller tout droit : pouvez-vous démarrer dès qu'il s'allume sans vérifier le carrefour ?",v:false,s:"greenarrow",e:"Même au vert, on vérifie que le carrefour est dégagé (piétons attardés, véhicule qui finit de passer) avant de s'engager."},
+  {cat:"feux",q:"Un feu clignotant jaune au-dessus d'un passage piéton vous invite à la prudence. Vrai ?",v:true,s:"orangeblink",e:"Le jaune clignotant signale un point de vigilance, souvent un passage piéton : on ralentit et on surveille."},
+  {cat:"feux",q:"Feu rouge à un passage à niveau : pouvez-vous passer si vous ne voyez pas de train ?",v:false,s:"redlight",e:"Le feu rouge au passage à niveau est impératif. On ne traverse jamais, même sans train visible : la barrière peut descendre."},
+  {cat:"feux",q:"Au feu vert, un véhicule de secours arrive en sens transversal avec sa sirène. Lui cédez-vous le passage ?",v:true,s:"pedestrian",e:"Un véhicule prioritaire en intervention prime sur votre feu vert. Vous le laissez passer."},
+  {cat:"feux",q:"Le feu pour piétons est rouge : un piéton qui le franchit est en infraction. Vrai ?",v:true,s:"pedestrian",e:"Le piéton doit respecter son propre feu. S'il traverse au rouge piéton, il commet une infraction, mais vous devez quand même l'éviter."},
+  {cat:"feux",q:"Trois feux verts successifs : devez-vous accélérer pour tous les passer ?",v:false,s:"greenarrow",e:"On adapte sa vitesse à la limite et au trafic, jamais en accélérant pour enchaîner les feux."},
+  {cat:"feux",q:"Un feu orange s'allume et vous pouvez vous arrêter sans danger. Devez-vous le faire ?",v:true,s:"orangefix",e:"Si l'arrêt est possible sans risque (pas de véhicule collé derrière), l'orange impose de s'arrêter."},
+  {cat:"feux",q:"Feu rouge clignotant : a-t-il la même valeur qu'un STOP ?",v:true,s:"stop",e:"Le rouge clignotant équivaut à un STOP : arrêt complet obligatoire, puis on repart quand c'est sûr."},
+  {cat:"feux",q:"Au feu, votre voie a une flèche verte vers la droite mais le feu principal est rouge. Pouvez-vous tourner à droite ?",v:true,s:"rightturn",e:"Une flèche verte directionnelle autorise ce mouvement précis même si le feu principal est rouge."},
+  {cat:"feux",q:"Vous arrivez à un feu vert mais le carrefour est bouché. Devez-vous vous y engager ?",v:false,s:"greenarrow",e:"On ne s'engage pas dans un carrefour qu'on ne pourra pas dégager, même au vert, pour ne pas le bloquer."},
+  {cat:"feux",q:"Le feu passe au vert mais un cycliste est encore en train de traverser. Démarrez-vous immédiatement ?",v:false,s:"pedestrian",e:"On laisse le cycliste finir sa traversée avant de démarrer ; il reste un usager vulnérable prioritaire."},
+  {cat:"feux",q:"Un agent de circulation fait un geste contraire au feu. Suivez-vous l'agent ?",v:true,s:"brokenlight",e:"Les instructions d'un agent de circulation priment toujours sur la signalisation lumineuse."},
+  {cat:"feux",q:"Feu vert pour vous, mais un véhicule grille son feu rouge en face. Avez-vous le droit de l'emboutir car vous étiez prioritaire ?",v:false,s:"pedestrian",e:"Même prioritaire, vous devez tout faire pour éviter l'accident. La priorité ne dispense pas de la prudence."},
+  {cat:"feux",q:"Le feu pour tourner à gauche est une flèche verte : pouvez-vous tourner sans céder aux véhicules d'en face ?",v:true,s:"greenarrow",e:"Une flèche verte de tourne-à-gauche dédiée vous donne la priorité ; les véhicules d'en face ont alors le rouge."},
+  {cat:"feux",q:"Vous voyez un feu tricolore éteint la nuit. Devez-vous ralentir fortement à l'approche ?",v:true,s:"brokenlight",e:"Un feu éteint redevient un carrefour ordinaire : on ralentit et on applique les priorités, surtout de nuit."},
+  {cat:"feux",q:"Au feu rouge, vous pouvez avancer jusqu'au milieu du carrefour pour préparer votre tourne-à-gauche. Vrai ?",v:false,s:"redlight",e:"Au rouge on reste derrière la ligne d'arrêt. On ne s'avance pas dans le carrefour."},
+  {cat:"feux",q:"Le feu passe au vert : devez-vous laisser les piétons finir de traverser sur le passage que vous allez franchir ?",v:true,s:"pedestrian",e:"Avant de franchir un passage, on s'assure qu'aucun piéton n'y est encore engagé."},
+  {cat:"feux",q:"Un feu jaune fixe combiné à une flèche verte : la flèche autorise le mouvement indiqué. Vrai ?",v:true,s:"greenarrow",e:"La flèche verte autorise son mouvement ; le jaune fixe concerne les autres directions."},
+  {cat:"feux",q:"Vous attendez au feu rouge, il passe au vert mais votre voie est encore occupée devant. Avancez-vous quand même ?",v:false,s:"greenarrow",e:"On n'avance que si l'espace devant est libre, pour ne pas se retrouver bloqué dans le carrefour."},
+  {cat:"feux",q:"Un feu spécifique pour les bus/taxis est vert : un véhicule particulier peut-il l'utiliser ?",v:false,s:"redlight",e:"Les feux réservés aux transports en commun ne concernent pas les véhicules particuliers."},
+  {cat:"feux",q:"Le feu de votre file est rouge mais celui de la file voisine est vert. Pouvez-vous changer de file pour passer ?",v:false,s:"redlight",e:"Chaque file a son feu ; changer de file juste pour profiter d'un autre feu est dangereux et interdit dans un carrefour."},
+  {cat:"feux",q:"Au feu, le compte à rebours indique 2 secondes avant le rouge. Devez-vous vous préparer à l'arrêt ?",v:true,s:"orangefix",e:"Le décompte vous prévient : avec si peu de temps, on se prépare à s'arrêter plutôt qu'à passer en force."},
+  {cat:"feux",q:"Feu clignotant orange à un carrefour : avez-vous automatiquement la priorité ?",v:false,s:"orangeblink",e:"L'orange clignotant n'accorde pas la priorité : on applique la signalisation et la priorité à droite avec prudence."},
+  {cat:"feux",q:"Le feu rouge s'applique aussi quand on veut faire demi-tour au carrefour. Vrai ?",v:true,s:"redlight",e:"Le rouge interdit tout franchissement, y compris pour un demi-tour, sauf signalisation contraire."},
+  {cat:"feux",q:"Un feu vert vous autorise à rouler à n'importe quelle vitesse pour profiter du temps restant. Vrai ?",v:false,s:"greenarrow",e:"Le feu vert n'efface pas les limitations de vitesse ; on reste dans la limite autorisée."},
+  {cat:"feux",q:"À l'approche d'un feu que vous savez sur le point de passer au rouge, devez-vous lever le pied ?",v:true,s:"orangefix",e:"Anticiper le passage à l'orange/rouge en levant le pied évite le freinage d'urgence et le franchissement tardif."},
+  {cat:"feux",q:"Le feu pour piétons clignote (fin de phase). Un piéton peut-il encore s'engager ?",v:false,s:"pedestrian",e:"Le clignotement annonce la fin : le piéton ne doit plus s'engager mais peut finir s'il a commencé."},
+  {cat:"feux",q:"Vous êtes premier au feu rouge. Devez-vous vous arrêter avant la ligne blanche au sol ?",v:true,s:"redlight",e:"On s'immobilise avant la ligne d'arrêt, pour ne pas empiéter sur le passage piéton ni le carrefour."},
+  {cat:"feux",q:"Deux feux se contredisent (un vert, un rouge) suite à une panne. Devez-vous adopter le comportement le plus prudent ?",v:true,s:"brokenlight",e:"En cas de signalisation contradictoire ou douteuse, on choisit toujours le comportement le plus sûr : s'arrêter."},
+  {cat:"feux",q:"Un feu vert clignotant existe dans certains pays pour annoncer le passage à l'orange. Devez-vous vous préparer à ralentir ?",v:true,s:"orangefix",e:"Quand un vert clignotant annonce la fin de phase, on anticipe en réduisant l'allure."},
+  {cat:"feux",q:"Vous franchissez un feu orange au dernier moment et un radar flashe. Étiez-vous en infraction si l'arrêt était possible ?",v:true,s:"orangefix",e:"Si l'arrêt était possible sans danger, franchir à l'orange est une infraction."},
+  {cat:"feux",q:"À un carrefour à feux, le marquage au sol prime-t-il sur le feu ?",v:false,s:"redlight",e:"À un carrefour à feux, le feu lumineux prime ; le marquage organise les voies mais ne contredit pas le feu."},
+  {cat:"feux",q:"Le feu passe au rouge alors que votre roue avant a franchi la ligne. Devez-vous reculer ?",v:false,s:"redlight",e:"On ne recule pas dans un carrefour : on dégage en avant prudemment si on est déjà engagé."},
+  {cat:"feux",q:"Un feu réservé au tramway est rouge pour vous : devez-vous l'attendre ?",v:true,s:"tram",e:"Les feux dédiés au tramway organisent sa priorité ; vous respectez votre propre signal."},
+  {cat:"feux",q:"Au feu vert, vous voyez un enfant hésiter au bord du trottoir. Restez-vous vigilant ?",v:true,s:"pedestrian",e:"Un enfant est imprévisible ; même au vert on reste prêt à s'arrêter."},
+  {cat:"feux",q:"Le feu orange dure environ 3 à 5 secondes selon la vitesse de la route. Vrai ?",v:true,s:"orangefix",e:"La durée de l'orange est calibrée selon la vitesse autorisée pour laisser le temps de s'arrêter en sécurité."},
+  {cat:"feux",q:"Vous arrivez vite à un feu qui vient de passer au vert depuis longtemps. Doit-on s'attendre à un passage imminent à l'orange ?",v:true,s:"orangefix",e:"Un vert allumé depuis longtemps (« vert mûr ») peut passer à l'orange ; on reste prêt à s'arrêter."},
+  {cat:"feux",q:"Feu bicolore (rouge/orange) sur un pont mobile ou un tunnel : le rouge interdit l'accès. Vrai ?",v:true,s:"redlight",e:"Sur les ouvrages à régulation, le rouge interdit l'entrée jusqu'à autorisation."},
+  {cat:"feux",q:"Au feu vert, pouvez-vous klaxonner le véhicule devant qui ne démarre pas instantanément ?",v:false,s:"greenarrow",e:"Un bref signal est toléré, mais klaxonner agressivement dès le vert est un usage abusif de l'avertisseur."},
+  {cat:"feux",q:"Un feu rouge protège un passage pour cyclistes : devez-vous le respecter comme un feu normal ?",v:true,s:"pedestrian",e:"Le feu protégeant un passage cyclable a la même valeur : arrêt obligatoire au rouge."},
+  {cat:"feux",q:"Vous voulez tourner à gauche au feu vert sans flèche : devez-vous céder aux véhicules venant d'en face ?",v:true,s:"greenarrow",e:"Sans flèche dédiée, le tourne-à-gauche cède le passage au trafic d'en face qui a aussi le vert."},
+  {cat:"feux",q:"Le feu passe au vert et un véhicule prioritaire approche de loin sans sirène. Devez-vous lui céder ?",v:false,s:"greenarrow",e:"Sans signaux d'urgence activés (sirène/gyrophare), un véhicule de secours suit les règles normales."},
+  {cat:"feux",q:"Au feu rouge, vous pouvez consulter votre téléphone à la main puisque vous êtes à l'arrêt. Vrai ?",v:false,s:"redlight",e:"Tenir son téléphone reste interdit même à l'arrêt au feu, tant que vous êtes au volant moteur tournant."},
+  {cat:"feux",q:"Un feu clignotant rouge à un passage à niveau impose l'arrêt total. Vrai ?",v:true,s:"redlight",e:"Le rouge clignotant au passage à niveau impose l'arrêt complet : un train approche."},
+  {cat:"feux",q:"Le feu est vert mais le panneau « cédez le passage » est aussi présent. Devez-vous quand même céder ?",v:false,s:"greenarrow",e:"Quand le feu fonctionne, il prime : au vert vous passez, le « cédez » ne s'applique qu'en cas de feu éteint."},
+  {cat:"feux",q:"Vous êtes arrêté au feu rouge ; il passe au vert mais un piéton aveugle traverse encore. L'aidez-vous en patientant ?",v:true,s:"pedestrian",e:"On patiente et on laisse traverser tout piéton, a fortiori vulnérable, en sécurité."},
+  {cat:"feux",q:"Le feu de présignalisation orange annonce un feu rouge plus loin. Devez-vous lever le pied ?",v:true,s:"orangefix",e:"Un feu de rappel/présignalisation orange prévient d'un arrêt à venir : on anticipe."},
+  {cat:"feux",q:"À un feu, la file de droite tourne avec une flèche verte alors que tout droit est rouge. Pouvez-vous aller tout droit depuis cette file ?",v:false,s:"rightturn",e:"La flèche n'autorise que la direction indiquée ; tout droit reste interdit tant qu'il est rouge."},
+  {cat:"feux",q:"Vous pouvez stationner devant un feu pour attendre quelqu'un. Vrai ?",v:false,s:"redlight",e:"Stationner devant ou à proximité immédiate d'un feu gêne la visibilité et la circulation : c'est interdit."},
+  {cat:"feux",q:"Un feu jaune clignotant remplace parfois un feu en heures creuses. Vrai ?",v:true,s:"orangeblink",e:"La nuit ou en heures creuses, certains feux passent au jaune clignotant : prudence et priorités s'appliquent."},
+  {cat:"feux",q:"Au vert, vous devez quand même contrôler à gauche et à droite avant de vous engager. Vrai ?",v:true,s:"greenarrow",e:"Un contrôle visuel avant de s'engager reste indispensable, même avec un feu vert."},
+  {cat:"feux",q:"Le feu passe au rouge devant vous mais vous estimez pouvoir passer « de justesse ». Est-ce autorisé ?",v:false,s:"redlight",e:"Passer au rouge n'est jamais autorisé, quelle que soit l'estimation du conducteur."},
+  {cat:"feux",q:"Un feu vert ne dispense pas de surveiller les véhicules pouvant griller leur rouge. Vrai ?",v:true,s:"pedestrian",e:"On reste attentif aux usagers qui pourraient ne pas respecter leur feu, même quand on a le vert."},
+  {cat:"feux",q:"Devant un feu rouge, on doit couper le moteur si l'attente dépasse quelques minutes (anti-pollution). Vrai ?",v:true,s:"redlight",e:"Pour limiter pollution et bruit, couper le moteur lors d'arrêts prolongés est recommandé et parfois obligatoire."},
+  {cat:"feux",q:"Le feu orange autorise à s'engager si on est déjà trop près pour s'arrêter sans risque. Vrai ?",v:true,s:"orangefix",e:"Si l'arrêt entraînerait un risque (collision arrière), on franchit l'orange ; sinon on s'arrête."},
+  {cat:"feux",q:"Au feu, une voie de tourne-à-droite « libre » (sans feu) impose tout de même de céder le passage. Vrai ?",v:true,s:"rightturn",e:"Une voie de tourne-à-droite déférée hors feu oblige à céder aux véhicules et piétons de la voie rejointe."},
+  {cat:"feux",q:"Le feu rouge clignotant d'un véhicule scolaire à l'arrêt impose de s'arrêter dans certains pays. En cas de doute, ralentissez-vous fortement ?",v:true,s:"pedestrian",e:"Près d'un véhicule scolaire qui dépose des enfants, on ralentit fortement et on se tient prêt à s'arrêter."},
+  {cat:"feux",q:"Vous pouvez ignorer un feu si vous jugez le carrefour totalement désert. Vrai ?",v:false,s:"redlight",e:"On respecte la signalisation en toutes circonstances, indépendamment de l'estimation personnelle du trafic."},
+  {cat:"feux",q:"Un feu vert pour vélos vous concerne-t-il si vous conduisez une voiture ?",v:false,s:"redlight",e:"Un feu réservé aux cyclistes ne s'applique pas aux voitures, qui suivent leur propre feu."},
+  {cat:"feux",q:"Le feu orange impose, par principe, de tenter de s'arrêter avant la ligne. Vrai ?",v:true,s:"orangefix",e:"Le principe de l'orange est l'arrêt ; le franchissement n'est toléré que si l'arrêt est dangereux."},
+  {cat:"feux",q:"À un feu, vous devez laisser un couloir aux véhicules de secours même à l'arrêt. Vrai ?",v:true,s:"brokenlight",e:"On facilite toujours le passage des secours, y compris en se décalant à l'arrêt pour libérer un couloir."},
+  {cat:"panneaux",q:"Panneau STOP : un arrêt complet est-il obligatoire ?",v:true,s:"stop",e:"Le panneau עצור impose l'immobilisation totale, même si la route semble dégagée."},
+  {cat:"panneaux",q:"Panneau « cédez le passage » : devez-vous toujours vous arrêter ?",v:false,s:"yield",e:"« Cédez le passage » oblige à laisser passer les prioritaires, mais l'arrêt n'est requis que si un véhicule arrive."},
+  {cat:"panneaux",q:"Disque rouge à barre blanche horizontale : sens interdit, vous n'entrez pas. Vrai ?",v:true,s:"noentry",e:"Ce disque interdit l'accès dans ce sens de circulation."},
+  {cat:"panneaux",q:"Panneau rond bleu avec flèche : obligation de suivre la direction. Vrai ?",v:true,s:"bluearrow",e:"Les panneaux ronds bleus indiquent une obligation : ici suivre la direction de la flèche."},
+  {cat:"panneaux",q:"Panneau « passage piéton » : devez-vous accélérer pour le franchir vite ?",v:false,s:"crosswalk",e:"À l'approche d'un passage piéton on ralentit et on se tient prêt à s'arrêter."},
+  {cat:"panneaux",q:"Panneau zone 30 : pouvez-vous rouler à 50 km/h ?",v:false,s:"zone30",e:"Une zone 30 impose 30 km/h max pour protéger riverains et piétons."},
+  {cat:"panneaux",q:"Panneau triangulaire « attention enfants » près d'une école : prudence renforcée. Vrai ?",v:true,s:"children",e:"Ce panneau de danger annonce une zone fréquentée par des enfants : ralentir et anticiper."},
+  {cat:"panneaux",q:"Flèche blanche sur fond bleu : sens unique dans la direction indiquée. Vrai ?",v:true,s:"oneway",e:"Ce panneau indique une voie à sens unique ; on circule uniquement dans le sens de la flèche."},
+  {cat:"panneaux",q:"Panneau triangulaire pointe en bas : il signifie « cédez le passage ». Vrai ?",v:true,s:"yield",e:"Le triangle pointe en bas est le panneau « cédez le passage »."},
+  {cat:"panneaux",q:"Panneau rond rouge avec un nombre (ex. 50) : c'est une limitation de vitesse. Vrai ?",v:true,s:"zone30",e:"Les disques rouges à chiffre indiquent la vitesse maximale autorisée."},
+  {cat:"panneaux",q:"Panneau rond rouge avec une voiture noire barrée : dépassement interdit. Vrai ?",v:true,s:"solidline",e:"Ce panneau interdit le dépassement des véhicules à moteur."},
+  {cat:"panneaux",q:"Panneau carré bleu avec un « P » : interdiction de stationner. Vrai ?",v:false,s:"oneway",e:"Le « P » sur fond bleu indique au contraire un emplacement de stationnement autorisé."},
+  {cat:"panneaux",q:"Panneau triangulaire avec deux enfants : annonce un passage d'enfants/école. Vrai ?",v:true,s:"children",e:"Ce panneau prévient de la présence probable d'enfants ; on redouble de vigilance."},
+  {cat:"panneaux",q:"Panneau rond rouge barré en diagonale (fin d'interdiction) : l'interdiction précédente cesse. Vrai ?",v:true,s:"oneway",e:"Un panneau barré de gris/noir signale la fin de l'interdiction qu'il annonçait."},
+  {cat:"panneaux",q:"Panneau triangulaire « chaussée glissante » : pouvez-vous freiner brusquement sans risque ?",v:false,s:"rain",e:"Sur chaussée glissante, on évite les freinages brusques qui peuvent provoquer un dérapage."},
+  {cat:"panneaux",q:"Panneau « virage dangereux » : devez-vous adapter votre vitesse avant le virage ?",v:true,s:"mountain",e:"On ralentit avant le virage, pas pendant, pour garder le contrôle."},
+  {cat:"panneaux",q:"Panneau rond bleu avec un piéton : c'est une voie réservée aux piétons. Vrai ?",v:true,s:"crosswalk",e:"Le rond bleu à piéton indique un chemin réservé aux piétons."},
+  {cat:"panneaux",q:"Panneau « stationnement interdit » : pouvez-vous vous arrêter brièvement pour déposer un passager ?",v:true,s:"oneway",e:"L'interdiction de stationner n'interdit pas un arrêt très bref pour déposer/prendre un passager, sauf mention contraire."},
+  {cat:"panneaux",q:"Panneau « impasse » : la voie n'a pas d'issue. Vrai ?",v:true,s:"noentry",e:"Le panneau impasse indique une voie sans issue."},
+  {cat:"panneaux",q:"Panneau triangulaire « travaux » : devez-vous ralentir et anticiper un rétrécissement ?",v:true,s:"children",e:"Le panneau travaux annonce un chantier : ralentir, anticiper hommes et engins."},
+  {cat:"panneaux",q:"Panneau rond rouge « accès interdit aux camions » concerne aussi les voitures. Vrai ?",v:false,s:"noentry",e:"Ce panneau ne vise que les poids lourds : les voitures peuvent passer."},
+  {cat:"panneaux",q:"Panneau « priorité à la circulation venant en sens inverse » : devez-vous céder ?",v:true,s:"yield",e:"Sur passage étroit, ce panneau impose de céder le passage aux véhicules d'en face."},
+  {cat:"panneaux",q:"Panneau bleu « voie de bus » : une voiture particulière peut-elle l'emprunter librement ?",v:false,s:"bluearrow",e:"La voie réservée aux bus est interdite aux voitures particulières (sauf exceptions signalées)."},
+  {cat:"panneaux",q:"Panneau « hauteur limitée 3,5 m » : un véhicule de 4 m peut-il passer ?",v:false,s:"noentry",e:"Un véhicule dépassant la hauteur indiquée ne doit pas s'engager : risque de heurter l'ouvrage."},
+  {cat:"panneaux",q:"Panneau « cassis / dos d'âne » : devez-vous ralentir ?",v:true,s:"children",e:"Un ralentisseur impose de réduire fortement la vitesse pour le franchir."},
+  {cat:"panneaux",q:"Panneau octogonal rouge : il signifie toujours STOP. Vrai ?",v:true,s:"stop",e:"La forme octogonale rouge est universellement le STOP : arrêt obligatoire."},
+  {cat:"panneaux",q:"Panneau « rond-point » (flèches en cercle) : annonce un carrefour giratoire. Vrai ?",v:true,s:"roundabout",e:"Ce panneau annonce un rond-point où l'on cède aux véhicules déjà engagés."},
+  {cat:"panneaux",q:"Panneau « interdiction de tourner à gauche » : pouvez-vous faire demi-tour ?",v:false,s:"noentry",e:"L'interdiction de tourner à gauche inclut généralement le demi-tour."},
+  {cat:"panneaux",q:"Panneau triangulaire « animaux sauvages » : annonce un risque de traversée d'animaux. Vrai ?",v:true,s:"children",e:"Ce panneau prévient d'un possible passage d'animaux : on ralentit, surtout à l'aube et au crépuscule."},
+  {cat:"panneaux",q:"Panneau bleu carré « voie réservée aux vélos » : les voitures peuvent y rouler. Vrai ?",v:false,s:"bluearrow",e:"La piste cyclable réservée est interdite aux véhicules motorisés."},
+  {cat:"panneaux",q:"Panneau « fin de zone 30 » : la limite générale de la zone redevient applicable. Vrai ?",v:true,s:"city",e:"La fin de zone 30 rétablit la limitation par défaut de la voie (souvent 50 en ville)."},
+  {cat:"panneaux",q:"Panneau « danger » triangulaire avec point d'exclamation : autre danger non spécifié. Vrai ?",v:true,s:"children",e:"Le triangle au point d'exclamation signale un danger particulier non représenté par un autre panneau."},
+  {cat:"panneaux",q:"Panneau « arrêt interdit » est plus strict que « stationnement interdit ». Vrai ?",v:true,s:"noentry",e:"« Arrêt interdit » interdit même l'arrêt momentané, contrairement à « stationnement interdit »."},
+  {cat:"panneaux",q:"Panneau « passage à niveau sans barrière » : devez-vous redoubler de prudence ?",v:true,s:"children",e:"Sans barrière, le risque est accru : on ralentit et on s'assure qu'aucun train n'approche."},
+  {cat:"panneaux",q:"Panneau rond rouge « 30 t » : limite de masse, un véhicule plus lourd ne passe pas. Vrai ?",v:true,s:"noentry",e:"La limite de masse interdit l'accès aux véhicules dépassant le poids indiqué."},
+  {cat:"panneaux",q:"Panneau directionnel vert/bleu indique seulement des directions, pas une obligation. Vrai ?",v:true,s:"oneway",e:"Les panneaux de direction informent sur les destinations sans imposer d'obligation."},
+  {cat:"panneaux",q:"Panneau « cédez le passage » 50 m avant une intersection prépare l'usager. Vrai ?",v:true,s:"yield",e:"Une présignalisation annonce le « cédez le passage » pour anticiper l'intersection."},
+  {cat:"panneaux",q:"Panneau rond bleu « tournez à droite obligatoire » : pouvez-vous aller tout droit ?",v:false,s:"bluearrow",e:"Le panneau d'obligation impose le mouvement indiqué ; tout droit n'est pas permis."},
+  {cat:"panneaux",q:"Panneau « rétrécissement de chaussée » : devez-vous adapter votre position et votre vitesse ?",v:true,s:"children",e:"On ralentit et on ajuste sa trajectoire pour gérer le passage rétréci."},
+  {cat:"panneaux",q:"Panneau « interdiction de dépasser pour les poids lourds » concerne-t-il les voitures ?",v:false,s:"solidline",e:"Cette interdiction de dépasser ne vise que les camions, pas les voitures."},
+  {cat:"panneaux",q:"Panneau « zone piétonne » : la circulation des voitures y est en principe interdite. Vrai ?",v:true,s:"crosswalk",e:"Une zone piétonne est réservée aux piétons ; l'accès motorisé est très restreint."},
+  {cat:"panneaux",q:"Panneau « pente dangereuse à la descente » : devez-vous utiliser le frein moteur ?",v:true,s:"mountain",e:"En forte descente, le frein moteur évite la surchauffe des freins."},
+  {cat:"panneaux",q:"Panneau « priorité ponctuelle » (losange jaune) : vous êtes prioritaire sur cet axe. Vrai ?",v:true,s:"oneway",e:"Le losange jaune indique une route à caractère prioritaire."},
+  {cat:"panneaux",q:"Panneau « fin de priorité » (losange jaune barré) : vous perdez la priorité. Vrai ?",v:true,s:"yield",e:"Le losange barré signale la fin du caractère prioritaire de la route."},
+  {cat:"panneaux",q:"Panneau « interdiction de faire demi-tour » : un demi-tour reste possible plus loin si autorisé. Vrai ?",v:true,s:"noentry",e:"L'interdiction est locale ; un demi-tour peut redevenir possible là où il n'est pas interdit."},
+  {cat:"panneaux",q:"Panneau « voie verglacée possible » : devez-vous augmenter les distances ?",v:true,s:"rain",e:"Sur risque de verglas, on allonge les distances et on réduit la vitesse."},
+  {cat:"panneaux",q:"Panneau rond bleu « vitesse minimale obligatoire » : pouvez-vous rouler en dessous ?",v:false,s:"bluearrow",e:"Le rond bleu à chiffre impose une vitesse minimale : rouler en dessous est interdit."},
+  {cat:"panneaux",q:"Panneau « stationnement réservé handicapés » : pouvez-vous y stationner sans carte ?",v:false,s:"oneway",e:"Ces places sont réservées aux titulaires d'une carte de stationnement handicapé."},
+  {cat:"panneaux",q:"Panneau triangulaire « cyclistes » : annonce une traversée fréquente de cyclistes. Vrai ?",v:true,s:"children",e:"Ce panneau prévient d'une zone de circulation cycliste : prudence."},
+  {cat:"panneaux",q:"Panneau « interdiction de klaxonner » : l'avertisseur reste permis en cas de danger. Vrai ?",v:true,s:"horn",e:"Même en zone « klaxon interdit », l'avertisseur est autorisé pour prévenir un danger immédiat."},
+  {cat:"panneaux",q:"Panneau bleu « parking + flèche » : indique la direction d'un parking. Vrai ?",v:true,s:"oneway",e:"Ce panneau de service indique où se trouve le stationnement."},
+  {cat:"panneaux",q:"Panneau « voie sans issue » autorise quand même de s'engager pour une desserte locale. Vrai ?",v:true,s:"noentry",e:"On peut s'engager dans une impasse pour une desserte, sachant qu'il faudra faire demi-tour."},
+  {cat:"panneaux",q:"Panneau « tunnel » : devez-vous allumer vos feux de croisement ?",v:true,s:"tunnel",e:"Le panneau tunnel impose l'allumage des feux de croisement avant d'entrer."},
+  {cat:"panneaux",q:"Panneau « passage d'animaux domestiques » (vaches) : annonce un possible troupeau. Vrai ?",v:true,s:"children",e:"Ce panneau prévient du passage de bétail : on ralentit et on patiente."},
+  {cat:"panneaux",q:"Panneau « voie réservée aux véhicules lents » : pouvez-vous l'utiliser avec une voiture rapide en doublant ?",v:false,s:"bluearrow",e:"Cette voie est destinée aux véhicules lents ; on ne l'utilise pas pour doubler à vive allure."},
+  {cat:"panneaux",q:"Panneau « accès interdit à tous véhicules » : un cycliste à pied tenant son vélo peut-il passer ?",v:true,s:"noentry",e:"Le cycliste qui pousse son vélo à pied est considéré comme piéton et n'est pas concerné."},
+  {cat:"panneaux",q:"Panneau triangulaire « feux tricolores » : annonce un carrefour à feux plus loin. Vrai ?",v:true,s:"children",e:"Ce panneau de danger annonce des feux : on s'y prépare."},
+  {cat:"panneaux",q:"Panneau « zone de rencontre » : les piétons y sont prioritaires sur les véhicules. Vrai ?",v:true,s:"crosswalk",e:"En zone de rencontre, les piétons ont la priorité et la vitesse est très réduite."},
+  {cat:"panneaux",q:"Panneau « interdiction de stationner les jours impairs » : pouvez-vous stationner un jour pair ?",v:true,s:"oneway",e:"L'interdiction alternée ne s'applique qu'aux jours indiqués ; les autres jours sont permis."},
+  {cat:"panneaux",q:"Panneau « chaussée rétrécie par la droite » : devez-vous vous déporter prudemment ?",v:true,s:"children",e:"On anticipe le rétrécissement en ajustant sa position en sécurité."},
+  {cat:"panneaux",q:"Panneau « interdiction aux piétons » : les piétons ne doivent pas emprunter cette voie. Vrai ?",v:true,s:"noentry",e:"Ce panneau interdit la circulation des piétons (ex. voie rapide)."},
+  {cat:"panneaux",q:"Panneau « distance de sécurité minimale » : devez-vous respecter l'écart indiqué ?",v:true,s:"distance",e:"Ce panneau impose un intervalle minimal avec le véhicule précédent."},
+  {cat:"panneaux",q:"Panneau « giratoire » impose de céder aux véhicules déjà sur l'anneau. Vrai ?",v:true,s:"roundabout",e:"Le panneau giratoire rappelle que la priorité va aux véhicules déjà engagés."},
+  {cat:"panneaux",q:"Panneau « vent latéral » : devez-vous tenir fermement le volant ?",v:true,s:"rain",e:"Le panneau vent latéral prévient de rafales : on tient bien le volant et on ralentit."},
+  {cat:"panneaux",q:"Panneau « péage » : annonce une barrière de paiement à venir. Vrai ?",v:true,s:"highway",e:"Le panneau péage prévient d'un poste de paiement : on ralentit et on prépare le paiement."},
+  {cat:"panneaux",q:"Panneau rond rouge « interdit aux véhicules à moteur » autorise les vélos. Vrai ?",v:true,s:"bluearrow",e:"Cette interdiction vise les véhicules à moteur ; les vélos non motorisés peuvent passer sauf mention contraire."},
+  {cat:"panneaux",q:"Panneau « fin de toutes interdictions » lève les restrictions précédentes. Vrai ?",v:true,s:"oneway",e:"Ce panneau met fin à l'ensemble des interdictions de vitesse/dépassement annoncées avant."},
+  {cat:"panneaux",q:"Panneau « voie de détresse » sur une descente : sert à arrêter un véhicule sans freins. Vrai ?",v:true,s:"mountain",e:"La voie de détresse (lit d'arrêt) permet d'immobiliser un véhicule dont les freins ont lâché."},
+  {cat:"panneaux",q:"Panneau « passage surélevé pour piétons » : devez-vous ralentir avant ?",v:true,s:"crosswalk",e:"Le passage piéton surélevé combine ralentisseur et traversée : on ralentit nettement."},
+  {cat:"panneaux",q:"Panneau « interdiction de stationner et de s'arrêter » se reconnaît à ses deux barres croisées. Vrai ?",v:true,s:"noentry",e:"Le disque à croix (deux barres) interdit l'arrêt et le stationnement."},
+  {cat:"panneaux",q:"Panneau « route prioritaire » signifie que vous avez la priorité jusqu'au panneau de fin. Vrai ?",v:true,s:"oneway",e:"La route prioritaire vous donne la priorité aux intersections jusqu'au panneau de fin de priorité."},
+  {cat:"routes",q:"Sur autoroute, la vitesse maximale standard est de 110 km/h. Vrai ?",v:true,s:"highway",e:"La plupart des autoroutes israéliennes sont limitées à 110 km/h. Toujours respecter la signalisation."},
+  {cat:"routes",q:"En agglomération, la vitesse par défaut est de 90 km/h. Vrai ?",v:false,s:"city",e:"En ville la limite par défaut est 50 km/h, sauf indication contraire."},
+  {cat:"routes",q:"Une ligne blanche continue peut être franchie pour doubler. Vrai ?",v:false,s:"solidline",e:"Une ligne continue ne doit jamais être franchie ni chevauchée pour dépasser."},
+  {cat:"routes",q:"À 100 km/h, on peut coller le véhicule de devant. Vrai ?",v:false,s:"distance",e:"On garde une distance suffisante (règle des 2 secondes minimum) pour éviter les collisions arrière."},
+  {cat:"routes",q:"La bande d'arrêt d'urgence sert à doubler dans les bouchons. Vrai ?",v:false,s:"shoulder",e:"La bande d'arrêt d'urgence est réservée aux arrêts d'urgence et aux secours. Y rouler est interdit."},
+  {cat:"routes",q:"Par temps de pluie, on augmente la distance de sécurité. Vrai ?",v:true,s:"rain",e:"Sur chaussée mouillée la distance de freinage augmente : on allonge les distances et on réduit la vitesse."},
+  {cat:"routes",q:"Dans un tunnel, les feux de croisement sont obligatoires. Vrai ?",v:true,s:"tunnel",e:"Les feux de croisement sont obligatoires dans les tunnels pour la visibilité."},
+  {cat:"routes",q:"Faire marche arrière sur l'autoroute est permis si on a raté la sortie. Vrai ?",v:false,s:"reverse",e:"La marche arrière et le demi-tour sont strictement interdits sur autoroute : on prend la sortie suivante."},
+  {cat:"routes",q:"Sur route interurbaine ordinaire, la vitesse est souvent limitée à 80 ou 90 km/h. Vrai ?",v:true,s:"highway",e:"Les routes interurbaines à chaussée unique sont généralement limitées à 80-90 km/h selon la signalisation."},
+  {cat:"routes",q:"La règle des 2 secondes sert à estimer la distance de sécurité. Vrai ?",v:true,s:"distance",e:"On compte 2 secondes entre le passage du véhicule devant et le nôtre à un repère fixe."},
+  {cat:"routes",q:"Par temps de pluie, la distance de sécurité doit plutôt passer à environ 3 secondes ou plus. Vrai ?",v:true,s:"rain",e:"Sur route mouillée, on double presque le temps de sécurité pour compenser l'allongement du freinage."},
+  {cat:"routes",q:"Une ligne discontinue peut être franchie pour dépasser si la voie est libre. Vrai ?",v:true,s:"solidline",e:"La ligne discontinue autorise le franchissement pour dépasser quand la visibilité et l'espace le permettent."},
+  {cat:"routes",q:"On peut dépasser par la droite sur autoroute quand ça arrange. Vrai ?",v:false,s:"highway",e:"Le dépassement se fait par la gauche ; dépasser par la droite est interdit (sauf circulation en files)."},
+  {cat:"routes",q:"Après un dépassement, on doit se rabattre sans gêner le véhicule doublé. Vrai ?",v:true,s:"highway",e:"On se rabattre seulement après avoir une marge suffisante et sans forcer le véhicule dépassé à freiner."},
+  {cat:"routes",q:"La vitesse adaptée peut être inférieure à la limite si les conditions l'exigent. Vrai ?",v:true,s:"rain",e:"La limite est un maximum ; par mauvais temps ou trafic dense, on roule plus lentement."},
+  {cat:"routes",q:"Sur route mouillée, l'aquaplaning peut survenir à vitesse élevée. Vrai ?",v:true,s:"rain",e:"L'aquaplaning fait perdre l'adhérence quand l'eau ne s'évacue plus sous les pneus ; on réduit la vitesse."},
+  {cat:"routes",q:"On peut stationner sur la bande d'arrêt d'urgence pour téléphoner tranquillement. Vrai ?",v:false,s:"shoulder",e:"La bande d'arrêt d'urgence n'est pas un parking ; on n'y stationne que pour une réelle urgence."},
+  {cat:"routes",q:"La nuit hors agglomération, on utilise les pleins phares quand on est seul sur la route. Vrai ?",v:true,s:"headlights",e:"Les pleins phares (route) sont utiles sans véhicule devant ou en face ; on les baisse dès qu'on croise quelqu'un."},
+  {cat:"routes",q:"On doit baisser ses pleins phares en croisant un véhicule. Vrai ?",v:true,s:"headlights",e:"On passe en feux de croisement pour ne pas éblouir le conducteur d'en face."},
+  {cat:"routes",q:"En descente prolongée, on rétrograde pour utiliser le frein moteur. Vrai ?",v:true,s:"mountain",e:"Le frein moteur évite la surchauffe et la perte d'efficacité des freins en longue descente."},
+  {cat:"routes",q:"On peut doubler juste avant un sommet de côte sans visibilité. Vrai ?",v:false,s:"solidline",e:"Dépasser sans visibilité (sommet de côte, virage) est très dangereux et interdit."},
+  {cat:"routes",q:"Sur autoroute, la voie de gauche sert au dépassement, pas à rouler en continu. Vrai ?",v:true,s:"highway",e:"On revient sur la voie de droite après dépassement ; occuper la gauche inutilement est interdit."},
+  {cat:"routes",q:"La distance de freinage augmente avec le carré de la vitesse. Vrai ?",v:true,s:"distance",e:"Doubler la vitesse multiplie environ par quatre la distance de freinage."},
+  {cat:"routes",q:"On peut rouler à 110 même par brouillard épais sur autoroute. Vrai ?",v:false,s:"rain",e:"Par brouillard, on réduit fortement la vitesse selon la visibilité, bien en deçà de la limite."},
+  {cat:"routes",q:"Par brouillard, on utilise les feux de brouillard et non les pleins phares. Vrai ?",v:true,s:"headlights",e:"Les pleins phares se reflètent sur le brouillard et éblouissent ; on utilise feux de croisement et antibrouillard."},
+  {cat:"routes",q:"Un demi-tour est autorisé partout sauf interdiction explicite. Vrai ?",v:false,s:"reverse",e:"Le demi-tour est interdit là où il est dangereux ou signalé, et toujours sur autoroute/voie rapide."},
+  {cat:"routes",q:"On peut s'arrêter en plein virage pour admirer le paysage. Vrai ?",v:false,s:"mountain",e:"S'arrêter dans un virage sans visibilité est dangereux ; on choisit une aire ou un endroit dégagé."},
+  {cat:"routes",q:"En cas de panne sur autoroute, on se gare sur la bande d'arrêt d'urgence et on sort côté sécurité. Vrai ?",v:true,s:"shoulder",e:"On se range, on allume les feux de détresse, on sort par le côté opposé au trafic et on se met derrière la glissière."},
+  {cat:"routes",q:"Le triangle de présignalisation se place juste derrière le véhicule en panne. Vrai ?",v:false,s:"shoulder",e:"On place le triangle à bonne distance en amont (souvent 100 m hors agglo) pour prévenir à temps."},
+  {cat:"routes",q:"Sur chaussée enneigée, on peut freiner aussi fort que sur le sec. Vrai ?",v:false,s:"rain",e:"Sur neige, l'adhérence chute : on freine doucement et progressivement, on allonge les distances."},
+  {cat:"routes",q:"La vitesse excessive est la cause d'accident la plus fréquente. Vrai ?",v:true,s:"highway",e:"La vitesse inadaptée aggrave et multiplie les accidents ; c'est un facteur majeur."},
+  {cat:"routes",q:"On peut dépasser un véhicule lent même si une ligne continue sépare les voies, par politesse. Vrai ?",v:false,s:"solidline",e:"Aucune raison ne justifie de franchir une ligne continue pour dépasser."},
+  {cat:"routes",q:"Une zone de travaux peut imposer une limitation temporaire à respecter. Vrai ?",v:true,s:"city",e:"Les limitations temporaires de chantier priment sur les limites habituelles."},
+  {cat:"routes",q:"On peut utiliser le régulateur de vitesse par forte pluie sans risque. Vrai ?",v:false,s:"rain",e:"Par pluie/verglas, le régulateur peut aggraver une perte d'adhérence ; on le désactive."},
+  {cat:"routes",q:"À l'approche d'un péage, on réduit progressivement sa vitesse. Vrai ?",v:true,s:"highway",e:"On ralentit en douceur à l'approche d'un poste de péage pour s'arrêter en sécurité."},
+  {cat:"routes",q:"On peut rouler longtemps sur la voie centrale d'une autoroute à 3 voies même à faible allure. Vrai ?",v:false,s:"highway",e:"On roule sur la voie de droite quand elle est libre ; la voie centrale n'est pas une voie de croisière permanente à allure réduite."},
+  {cat:"routes",q:"Le marquage en zigzag jaune indique souvent un arrêt de bus où l'on ne stationne pas. Vrai ?",v:true,s:"city",e:"Le zigzag signale un emplacement réservé (arrêt de bus) où le stationnement est interdit."},
+  {cat:"routes",q:"On augmente la distance derrière un poids lourd car la visibilité est réduite. Vrai ?",v:true,s:"distance",e:"Derrière un camion, on recule pour mieux voir devant et anticiper."},
+  {cat:"routes",q:"Sur route mouillée, on peut accélérer fort en sortie de virage. Vrai ?",v:false,s:"rain",e:"Une accélération brutale sur sol mouillé peut faire patiner les roues et déstabiliser le véhicule."},
+  {cat:"routes",q:"Le freinage d'urgence sur l'ABS se fait en appuyant fort et en gardant le contrôle de la direction. Vrai ?",v:true,s:"distance",e:"Avec l'ABS, on appuie fermement sans relâcher ; on peut continuer à diriger pour éviter l'obstacle."},
+  {cat:"routes",q:"On peut franchir une ligne continue pour contourner un obstacle si c'est le seul moyen et en sécurité. Vrai ?",v:true,s:"solidline",e:"Le contournement d'un obstacle immobile est toléré si aucune autre solution sûre n'existe et qu'on cède la priorité."},
+  {cat:"routes",q:"On allume ses feux de détresse pour signaler un ralentissement brutal sur autoroute. Vrai ?",v:true,s:"highway",e:"Les feux de détresse préviennent les véhicules derrière d'un bouchon ou ralentissement soudain."},
+  {cat:"routes",q:"La fatigue au volant peut s'anticiper par des pauses régulières. Vrai ?",v:true,s:"highway",e:"On recommande une pause toutes les 2 heures environ pour lutter contre la fatigue."},
+  {cat:"routes",q:"On peut rouler tous feux éteints en ville la nuit si l'éclairage public suffit. Vrai ?",v:false,s:"headlights",e:"On allume au moins les feux de position/croisement de nuit, même en ville éclairée, pour être vu."},
+  {cat:"routes",q:"Sur une route à double sens étroite, on serre à droite en croisant un autre véhicule. Vrai ?",v:true,s:"city",e:"On se rabat à droite pour faciliter le croisement et éviter le choc."},
+  {cat:"routes",q:"On peut dépasser plusieurs véhicules d'un coup tant qu'on a la place. Vrai ?",v:true,s:"solidline",e:"C'est permis si la visibilité, l'espace et la ligne (discontinue) le permettent et qu'on se rabat en sécurité."},
+  {cat:"routes",q:"Un véhicule lent doit faciliter le dépassement en serrant à droite. Vrai ?",v:true,s:"highway",e:"Le conducteur lent facilite le dépassement et ne doit pas accélérer pendant qu'on le double."},
+  {cat:"routes",q:"On peut utiliser les feux de route en ville sur une avenue large déserte. Vrai ?",v:false,s:"headlights",e:"En agglomération on n'utilise pas les pleins phares ; les feux de croisement suffisent."},
+  {cat:"routes",q:"Le risque de glissade est plus élevé sur les premières minutes de pluie après une période sèche. Vrai ?",v:true,s:"rain",e:"La pluie remonte huiles et poussières, rendant la chaussée très glissante au début de l'averse."},
+  {cat:"routes",q:"On peut suivre de très près pour profiter de l'aspiration du camion et économiser du carburant. Vrai ?",v:false,s:"distance",e:"Suivre de trop près est dangereux : temps de réaction insuffisant en cas de freinage."},
+  {cat:"routes",q:"Sur autoroute, l'insertion depuis la voie d'accélération impose d'adapter sa vitesse au flux. Vrai ?",v:true,s:"highway",e:"On accélère pour s'insérer à la vitesse du trafic et on cède le passage aux véhicules déjà sur l'autoroute."},
+  {cat:"routes",q:"On peut s'arrêter sur une voie de circulation pour lire une carte. Vrai ?",v:false,s:"shoulder",e:"On ne s'arrête jamais sur une voie de circulation ; on cherche un emplacement sûr."},
+  {cat:"routes",q:"En cas de crevaison à vitesse élevée, on freine brutalement. Vrai ?",v:false,s:"distance",e:"On tient fermement le volant, on lève le pied progressivement et on freine en douceur pour se ranger."},
+  {cat:"routes",q:"Une vitesse trop basse sur autoroute peut être dangereuse et sanctionnée. Vrai ?",v:true,s:"highway",e:"Rouler anormalement lentement gêne le trafic et crée un danger ; c'est sanctionnable."},
+  {cat:"routes",q:"On adapte sa vitesse à la visibilité : « ne jamais rouler plus vite que ce qu'on peut voir s'arrêter ». Vrai ?",v:true,s:"rain",e:"On doit pouvoir s'arrêter dans la distance de visibilité libre devant soi."},
+  {cat:"routes",q:"Sur l'autoroute mouillée, les rainures dans le bitume aident à évacuer l'eau. Vrai ?",v:true,s:"rain",e:"Le rainurage et le drainage limitent l'aquaplaning mais ne le suppriment pas : on reste prudent."},
+  {cat:"routes",q:"On peut transporter une charge dépassant à l'arrière sans signalisation. Vrai ?",v:false,s:"highway",e:"Toute charge dépassant doit être signalée (fanion/feu) selon la réglementation."},
+  {cat:"routes",q:"Les pneus usés rallongent la distance de freinage, surtout sous la pluie. Vrai ?",v:true,s:"rain",e:"Des pneus lisses évacuent mal l'eau et freinent moins bien ; on vérifie l'usure régulièrement."},
+  {cat:"routes",q:"On peut rouler sur une voie réservée aux transports en commun aux heures creuses. Vrai ?",v:false,s:"city",e:"Les voies réservées le restent en permanence sauf signalisation horaire explicite."},
+  {cat:"routes",q:"Sur autoroute, on quitte la voie rapide en se rabattant assez tôt avant la sortie. Vrai ?",v:true,s:"highway",e:"On anticipe la sortie en se plaçant à droite à l'avance, sans manœuvre tardive."},
+  {cat:"routes",q:"Par vent latéral fort, on tient fermement le volant et on réduit l'allure. Vrai ?",v:true,s:"rain",e:"Le vent latéral peut déporter le véhicule, surtout en sortie de tunnel ou sur un pont."},
+  {cat:"routes",q:"On peut franchir une bande d'arrêt d'urgence pour rejoindre une sortie qu'on allait manquer. Vrai ?",v:false,s:"shoulder",e:"Rouler sur la bande d'arrêt d'urgence pour atteindre une sortie est interdit et dangereux."},
+  {cat:"routes",q:"Le temps de réaction du conducteur s'ajoute à la distance de freinage pour donner la distance d'arrêt. Vrai ?",v:true,s:"distance",e:"Distance d'arrêt = distance parcourue pendant la réaction + distance de freinage."},
+  {cat:"routes",q:"On peut doubler un cycliste en le frôlant si la route est étroite. Vrai ?",v:false,s:"distance",e:"On laisse un écart latéral suffisant (souvent 1 à 1,5 m) en doublant un cycliste, quitte à attendre."},
+  {cat:"routes",q:"Sur route de montagne, on klaxonne avant un virage en épingle sans visibilité. Vrai ?",v:true,s:"mountain",e:"Un bref avertissement sonore en virage aveugle de montagne prévient un véhicule d'en face."},
+  {cat:"routes",q:"On peut continuer à pleine vitesse en voyant un panneau de limitation plus basse, tant qu'on ne l'a pas dépassé. Vrai ?",v:false,s:"city",e:"On adapte sa vitesse dès qu'on aperçoit la limitation pour la respecter à hauteur du panneau."},
+  {cat:"routes",q:"En cas de tôle ondulée ou nids-de-poule, on ralentit pour préserver le contrôle. Vrai ?",v:true,s:"mountain",e:"Une chaussée dégradée réduit l'adhérence et la stabilité ; on ralentit."},
+  {cat:"routes",q:"Le freinage est moins efficace sur des freins mouillés après avoir traversé une flaque. Vrai ?",v:true,s:"rain",e:"Après une grande flaque, on freine légèrement quelques instants pour sécher les freins."},
+  {cat:"routes",q:"On peut rouler indéfiniment sur la voie de gauche d'une 2x2 voies même libre à droite. Vrai ?",v:false,s:"highway",e:"On se rabat à droite quand la voie est libre ; la gauche est pour dépasser."},
+  {cat:"routes",q:"Sur autoroute, ralentir brutalement sans raison crée un danger pour le trafic derrière. Vrai ?",v:true,s:"highway",e:"Un freinage injustifié peut provoquer un carambolage ; on anticipe et on freine progressivement."},
+  {cat:"routes",q:"On peut transporter des passagers debout dans une voiture si la cabine est pleine. Vrai ?",v:false,s:"city",e:"Chaque passager doit être assis et attaché ; transporter plus que le nombre de places est interdit."},
+  {cat:"priorite",q:"Au rond-point, vous cédez le passage aux véhicules déjà engagés. Vrai ?",v:true,s:"roundabout",e:"Les véhicules déjà dans le rond-point (כיכר) sont prioritaires. On attend une ouverture."},
+  {cat:"priorite",q:"À une intersection sans signalisation, la priorité est à gauche. Vrai ?",v:false,s:"intersection",e:"La priorité est au véhicule venant de droite, sauf signalisation spécifique."},
+  {cat:"priorite",q:"Un bus signale qu'il quitte un arrêt en ville : vous lui cédez le passage. Vrai ?",v:true,s:"bus",e:"En zone urbaine, on laisse la priorité de réinsertion à un bus qui quitte son arrêt."},
+  {cat:"priorite",q:"Véhicule d'urgence avec sirène derrière vous : continuez-vous normalement ?",v:false,s:"emergency",e:"Il faut se ranger et laisser passer tout véhicule prioritaire (ambulance, police, pompiers)."},
+  {cat:"priorite",q:"Route étroite en pente : le véhicule qui descend a la priorité. Vrai ?",v:false,s:"mountain",e:"C'est le véhicule qui monte qui est prioritaire, plus difficile à redémarrer en pente."},
+  {cat:"priorite",q:"Le tramway a généralement la priorité sur les autres véhicules. Vrai ?",v:true,s:"tram",e:"Le tramway ne peut ni freiner vite ni dévier : il est prioritaire."},
+  {cat:"priorite",q:"Sur un passage piéton non protégé, le piéton engagé est prioritaire. Vrai ?",v:true,s:"pedprio",e:"Le conducteur doit s'arrêter pour laisser passer un piéton engagé sur un passage."},
+  {cat:"priorite",q:"À un STOP, vous devez céder le passage à tous les véhicules de la route principale. Vrai ?",v:true,s:"stop",e:"Au STOP, après l'arrêt, on cède le passage à toute la circulation de la voie prioritaire."},
+  {cat:"priorite",q:"Sur une route prioritaire (losange jaune), vous gardez la priorité aux intersections. Vrai ?",v:true,s:"oneway",e:"La route prioritaire vous donne la priorité jusqu'au panneau de fin de priorité."},
+  {cat:"priorite",q:"Au rond-point, le clignotant à droite annonce votre sortie. Vrai ?",v:true,s:"roundabout",e:"On met le clignotant droit pour signaler sa sortie du giratoire."},
+  {cat:"priorite",q:"En tournant à gauche, vous cédez le passage aux véhicules venant en face qui vont tout droit. Vrai ?",v:true,s:"intersection",e:"Le tourne-à-gauche cède le passage au trafic d'en face qui poursuit tout droit."},
+  {cat:"priorite",q:"Un piéton qui attend au bord d'un passage : devez-vous lui permettre de traverser ?",v:true,s:"pedprio",e:"On ralentit et on s'arrête pour laisser traverser un piéton qui manifeste l'intention de s'engager."},
+  {cat:"priorite",q:"Le véhicule sur la route prioritaire passe avant celui qui sort d'un chemin de terre. Vrai ?",v:true,s:"intersection",e:"Le véhicule débouchant d'un chemin/terrain doit céder à celui circulant sur la route."},
+  {cat:"priorite",q:"À une intersection en T, celui qui arrive par la branche secondaire cède le passage. Vrai ?",v:true,s:"intersection",e:"En T, la route qui se termine est secondaire : elle cède à la route continue."},
+  {cat:"priorite",q:"Deux véhicules arrivent en même temps à un croisement sans panneau : celui de droite passe. Vrai ?",v:true,s:"intersection",e:"La priorité à droite s'applique : on laisse passer celui qui vient de notre droite."},
+  {cat:"priorite",q:"Vous sortez d'un parking sur la voie publique : avez-vous la priorité sur les véhicules qui circulent ?",v:false,s:"intersection",e:"En sortant d'un parking ou d'une propriété, on cède le passage à toute la circulation."},
+  {cat:"priorite",q:"Un véhicule de police vous fait signe de vous arrêter : devez-vous obéir ?",v:true,s:"emergency",e:"On obtempère immédiatement aux injonctions des forces de l'ordre."},
+  {cat:"priorite",q:"Au rond-point, vous pouvez forcer le passage si vous mettez votre clignotant. Vrai ?",v:false,s:"roundabout",e:"Le clignotant ne donne pas la priorité : on attend que la voie soit libre pour s'insérer."},
+  {cat:"priorite",q:"Un piéton traverse hors passage clouté : avez-vous le droit de le renverser car il est en tort ?",v:false,s:"pedprio",e:"Même en tort, un piéton doit être épargné : on freine et on l'évite."},
+  {cat:"priorite",q:"Le conducteur qui tourne cède le passage à celui qui va tout droit, toutes choses égales. Vrai ?",v:true,s:"intersection",e:"Celui qui change de direction cède généralement à celui qui poursuit sa trajectoire."},
+  {cat:"priorite",q:"À l'approche d'un véhicule d'urgence à l'arrêt avec gyrophares, vous ralentissez et vous écartez. Vrai ?",v:true,s:"emergency",e:"On ralentit et on s'écarte pour protéger les intervenants et leur véhicule."},
+  {cat:"priorite",q:"Un cycliste sur une piste cyclable traversant votre route : devez-vous lui céder si la piste est prioritaire ?",v:true,s:"pedprio",e:"Si la piste cyclable a la priorité au croisement, on cède le passage au cycliste."},
+  {cat:"priorite",q:"Au giratoire, vous devez vous arrêter complètement même si l'anneau est libre. Vrai ?",v:false,s:"roundabout",e:"Si l'anneau est libre, on s'insère sans s'arrêter ; on ralentit simplement pour vérifier."},
+  {cat:"priorite",q:"Sur une route où vous avez la priorité, vous pouvez ignorer un véhicule qui n'a pas cédé. Vrai ?",v:false,s:"intersection",e:"La priorité ne dispense pas de la prudence : on évite l'accident même si l'autre est en tort."},
+  {cat:"priorite",q:"Le véhicule effectuant un demi-tour cède le passage à toute la circulation. Vrai ?",v:true,s:"reverse",e:"Le demi-tour est une manœuvre prioritaire pour les autres : on attend que tout soit dégagé."},
+  {cat:"priorite",q:"En cas de marche arrière, on cède le passage aux autres usagers. Vrai ?",v:true,s:"reverse",e:"La marche arrière est une manœuvre où l'on est non prioritaire ; on cède à tous."},
+  {cat:"priorite",q:"Un convoi exceptionnel encadré par des véhicules d'accompagnement peut imposer un arrêt. Vrai ?",v:true,s:"emergency",e:"On suit les consignes de l'escorte d'un convoi exceptionnel, y compris s'arrêter."},
+  {cat:"priorite",q:"À une intersection à feux en panne, on applique la priorité à droite. Vrai ?",v:true,s:"intersection",e:"Feux hors service = carrefour ordinaire : priorité à droite et signalisation présente."},
+  {cat:"priorite",q:"Le piéton est toujours prioritaire sur une voie rapide où il n'a pas le droit de marcher. Vrai ?",v:false,s:"pedprio",e:"Le piéton n'a rien à faire sur une voie rapide ; il n'y bénéficie pas de la priorité, mais on l'évite quand même."},
+  {cat:"priorite",q:"Un véhicule qui s'insère depuis une voie d'accélération cède le passage au trafic de l'autoroute. Vrai ?",v:true,s:"highway",e:"L'usager qui s'insère adapte sa vitesse et cède aux véhicules déjà sur l'autoroute."},
+  {cat:"priorite",q:"Au rond-point à plusieurs voies, on choisit sa voie selon la sortie visée. Vrai ?",v:true,s:"roundabout",e:"On se place sur la voie adaptée (droite pour sortie proche, gauche pour sortie lointaine) selon le marquage."},
+  {cat:"priorite",q:"Deux véhicules se font face sur une voie étroite : celui qui a un obstacle de son côté cède le passage. Vrai ?",v:true,s:"mountain",e:"Celui dont la voie est obstruée attend et laisse passer l'autre."},
+  {cat:"priorite",q:"À un STOP, on peut juste ralentir si on voit que la route est libre. Vrai ?",v:false,s:"stop",e:"Le STOP impose toujours l'arrêt complet, libre ou non."},
+  {cat:"priorite",q:"Vous croisez un bus scolaire arrêté qui dépose des enfants : redoublez-vous de prudence ?",v:true,s:"bus",e:"On ralentit fortement et on se tient prêt à s'arrêter quand des enfants descendent d'un bus."},
+  {cat:"priorite",q:"Le véhicule prioritaire en intervention peut franchir un feu rouge avec prudence. Vrai ?",v:true,s:"emergency",e:"Les véhicules d'urgence en intervention peuvent déroger à certaines règles, prudemment."},
+  {cat:"priorite",q:"Vous devez céder le passage à un piéton aveugle muni d'une canne blanche. Vrai ?",v:true,s:"pedprio",e:"Le piéton aveugle, signalé par sa canne blanche, bénéficie d'une attention et d'une priorité renforcées."},
+  {cat:"priorite",q:"À une bifurcation, le marquage et les panneaux définissent qui a la priorité. Vrai ?",v:true,s:"intersection",e:"La signalisation prime sur la règle générale pour déterminer la priorité."},
+  {cat:"priorite",q:"Un véhicule qui débouche d'une zone résidentielle (zone 30) cède le passage à la route principale. Vrai ?",v:true,s:"intersection",e:"En sortant d'une zone à statut particulier, on cède en général le passage à la voie rejointe."},
+  {cat:"priorite",q:"Le premier arrivé à un STOP partagé passe en premier (à tour de rôle). Vrai ?",v:true,s:"stop",e:"À un carrefour à STOP multiples, on passe dans l'ordre d'arrivée, en cédant à droite si simultané."},
+  {cat:"priorite",q:"Vous pouvez vous engager dans un carrefour même si vous ne pourrez pas le dégager, si vous êtes prioritaire. Vrai ?",v:false,s:"intersection",e:"On ne bloque jamais un carrefour : on attend de pouvoir le traverser entièrement."},
+  {cat:"priorite",q:"Une ambulance sans sirène ni gyrophare suit les règles normales de priorité. Vrai ?",v:true,s:"emergency",e:"Sans signaux d'urgence activés, le véhicule de secours n'a pas de priorité particulière."},
+  {cat:"priorite",q:"Au giratoire, céder le passage signifie parfois s'arrêter si l'anneau est chargé. Vrai ?",v:true,s:"roundabout",e:"Si l'anneau est saturé, céder le passage implique de s'arrêter et d'attendre une ouverture."},
+  {cat:"priorite",q:"Vous tournez à droite à une intersection : devez-vous céder aux piétons traversant la voie que vous rejoignez ?",v:true,s:"pedprio",e:"En tournant, on cède aux piétons engagés sur le passage de la rue rejointe."},
+  {cat:"priorite",q:"Sur une route prioritaire, le panneau « fin de priorité » vous oblige ensuite à appliquer la priorité à droite. Vrai ?",v:true,s:"intersection",e:"Après la fin de priorité, on applique les règles générales (priorité à droite/panneaux)."},
+  {cat:"priorite",q:"Un véhicule arrêté pour laisser traverser un piéton ne doit pas être doublé. Vrai ?",v:true,s:"pedprio",e:"On ne double pas un véhicule arrêté devant un passage piéton : un piéton peut être masqué."},
+  {cat:"priorite",q:"Le conducteur sortant d'un sens unique sur une voie à double sens cède le passage. Vrai ?",v:true,s:"oneway",e:"En débouchant, on cède au trafic de la voie rejointe selon la signalisation."},
+  {cat:"priorite",q:"Aux intersections, la règle de priorité à droite s'applique aussi aux cyclistes. Vrai ?",v:true,s:"intersection",e:"Les cyclistes sont des usagers ; la priorité à droite leur est applicable comme aux voitures."},
+  {cat:"priorite",q:"On peut refuser la priorité à un véhicule d'urgence si on est pressé. Vrai ?",v:false,s:"emergency",e:"On cède toujours aux véhicules prioritaires en intervention, sans exception."},
+  {cat:"priorite",q:"À un croisement, regarder à gauche, à droite puis à nouveau à gauche réduit le risque. Vrai ?",v:true,s:"intersection",e:"Un balayage visuel complet avant de s'engager limite les angles morts et les surprises."},
+  {cat:"priorite",q:"Au giratoire, on ne change pas de voie n'importe comment vers la sortie. Vrai ?",v:true,s:"roundabout",e:"On change de voie en vérifiant et en signalant, sans couper la route aux véhicules de l'anneau."},
+  {cat:"priorite",q:"Le véhicule qui recule en sortant d'une place de parking a la priorité sur les piétons du trottoir. Vrai ?",v:false,s:"reverse",e:"En reculant, on cède à tous, y compris les piétons : la marche arrière est non prioritaire."},
+  {cat:"priorite",q:"À un passage à niveau, le train est toujours prioritaire. Vrai ?",v:true,s:"tram",e:"Le train est absolument prioritaire ; on ne s'engage jamais quand il approche."},
+  {cat:"priorite",q:"Sur une voie à priorité ponctuelle, le panneau losange vous indique que vous êtes prioritaire à la prochaine intersection. Vrai ?",v:true,s:"oneway",e:"Le losange jaune signale la route prioritaire sur la portion concernée."},
+  {cat:"priorite",q:"Un véhicule lent (tracteur) doit céder le passage pour permettre les dépassements quand c'est possible. Vrai ?",v:true,s:"highway",e:"Le conducteur lent facilite le passage des autres dès qu'une opportunité sûre se présente."},
+  {cat:"priorite",q:"Quand deux véhicules veulent la même place de parking, le premier engagé est prioritaire. Vrai ?",v:true,s:"intersection",e:"Par courtoisie et bon sens, le véhicule déjà engagé dans la manœuvre passe d'abord."},
+  {cat:"priorite",q:"Un piéton sur un trottoir n'a pas la priorité quand vous franchissez une entrée charretière. Vrai ?",v:false,s:"pedprio",e:"Le piéton sur le trottoir reste prioritaire quand vous traversez une entrée/sortie de propriété."},
+  {cat:"priorite",q:"Au rond-point, les piétons sur les passages d'entrée/sortie sont prioritaires. Vrai ?",v:true,s:"pedprio",e:"On cède aux piétons traversant les branches d'entrée et de sortie du giratoire."},
+  {cat:"priorite",q:"Vous pouvez vous insérer sur l'autoroute en forçant un véhicule à freiner brusquement. Vrai ?",v:false,s:"highway",e:"On adapte sa vitesse pour s'insérer sans contraindre les autres à freiner brutalement."},
+  {cat:"priorite",q:"Au croisement, un véhicule prioritaire conserve sa priorité même s'il roule vite. Vrai ?",v:true,s:"intersection",e:"La priorité ne dépend pas de la vitesse ; mais l'usager prioritaire doit rester maître de son allure."},
+  {cat:"priorite",q:"Un conducteur qui n'a pas vu un STOP peut invoquer sa bonne foi pour conserver la priorité. Vrai ?",v:false,s:"stop",e:"Ne pas voir un panneau n'exonère pas : on reste responsable du respect de la signalisation."},
+  {cat:"priorite",q:"Lorsqu'on cède le passage, on s'arrête si nécessaire sans bloquer l'intersection. Vrai ?",v:true,s:"yield",e:"On s'immobilise à l'endroit qui permet de céder sans empiéter sur la voie prioritaire."},
+  {cat:"priorite",q:"À un carrefour, le tramway peut être amené à couper votre trajectoire et reste prioritaire. Vrai ?",v:true,s:"tram",e:"On surveille le tramway aux intersections : il garde la priorité et ne peut s'arrêter vite."},
+  {cat:"priorite",q:"Un véhicule d'urgence peut emprunter une voie en sens inverse en intervention. Vrai ?",v:true,s:"emergency",e:"En intervention, les secours peuvent déroger aux règles ; on leur facilite le passage."},
+  {cat:"priorite",q:"On peut ne pas céder le passage si le panneau « cédez » est légèrement masqué par un arbre. Vrai ?",v:false,s:"yield",e:"On reste tenu de céder ; en cas de doute on adopte le comportement le plus prudent."},
+  {cat:"priorite",q:"À l'approche d'un giratoire, on ralentit pour pouvoir céder le passage. Vrai ?",v:true,s:"roundabout",e:"On aborde le giratoire à allure réduite afin de pouvoir s'arrêter et céder si besoin."},
+  {cat:"priorite",q:"Le piéton qui descend d'un bus et traverse devant lui est prioritaire vis-à-vis de vous. Vrai ?",v:true,s:"pedprio",e:"On se méfie des piétons masqués par un bus à l'arrêt et on les laisse traverser."},
+  {cat:"priorite",q:"Vous pouvez doubler dans un rond-point sur l'anneau. Vrai ?",v:false,s:"roundabout",e:"On ne dépasse pas dans un giratoire : on suit sa voie et on signale sa sortie."},
+  {cat:"priorite",q:"Un véhicule prioritaire doit aussi respecter la sécurité des autres usagers. Vrai ?",v:true,s:"emergency",e:"Même les secours doivent intervenir avec prudence pour ne pas causer d'accident."},
+  {cat:"priorite",q:"À une intersection, si vous avez un STOP et l'autre un « cédez le passage », vous passez en second. Vrai ?",v:true,s:"stop",e:"Le STOP est plus contraignant : on s'arrête et on laisse passer, donc on s'engage après."},
+  {cat:"priorite",q:"Le conducteur qui s'apprête à tourner doit anticiper la présence de deux-roues sur sa droite. Vrai ?",v:true,s:"intersection",e:"On vérifie l'angle mort à droite (cyclistes, scooters) avant de tourner pour ne pas les couper."},
+  {cat:"priorite",q:"On peut traverser les rails du tramway dès qu'on a le feu vert sans regarder. Vrai ?",v:false,s:"tram",e:"On vérifie toujours l'absence de tramway avant de franchir les rails, même au vert."},
+  {cat:"securite",q:"La ceinture est obligatoire à l'avant ET à l'arrière. Vrai ?",v:true,s:"seatbelt",e:"La ceinture est obligatoire pour tous les occupants. Amende en cas de non-respect."},
+  {cat:"securite",q:"Téléphoner en tenant son portable est permis si on roule lentement. Vrai ?",v:false,s:"phone",e:"Tenir son téléphone est interdit quelle que soit la vitesse. Kit mains-libres obligatoire."},
+  {cat:"securite",q:"Sur route interurbaine, les feux de croisement sont obligatoires même de jour. Vrai ?",v:true,s:"headlights",e:"Sur les routes interurbaines israéliennes, les feux de croisement sont obligatoires jour et nuit."},
+  {cat:"securite",q:"Conduire au-delà du seuil légal d'alcool est interdit. Vrai ?",v:true,s:"alcohol",e:"Conduire au-dessus du seuil légal est sanctionné ; pour les jeunes conducteurs la tolérance est quasi nulle."},
+  {cat:"securite",q:"Un enfant de moins de 8 ans doit voyager dans un siège adapté. Vrai ?",v:true,s:"childseat",e:"Les jeunes enfants doivent être dans un dispositif de retenue homologué adapté."},
+  {cat:"securite",q:"Klaxonner la nuit en ville sans raison est interdit. Vrai ?",v:true,s:"horn",e:"L'usage abusif de l'avertisseur, surtout la nuit en ville, est interdit sauf danger immédiat."},
+  {cat:"securite",q:"On peut continuer à conduire en étant très fatigué si on est pressé. Vrai ?",v:false,s:"tiredness",e:"La fatigue altère les réflexes comme l'alcool : il faut s'arrêter et se reposer."},
+  {cat:"securite",q:"Le casque est obligatoire à moto et à vélo électrique. Vrai ?",v:true,s:"helmet",e:"Le port du casque est obligatoire pour motards et utilisateurs de vélos électriques."},
+  {cat:"securite",q:"En cas d'arrêt d'urgence hors agglomération, le gilet réfléchissant est requis. Vrai ?",v:true,s:"vest",e:"Le gilet réfléchissant doit être porté en sortant du véhicule lors d'un arrêt sur route."},
+  {cat:"securite",q:"On peut conduire après avoir pris des médicaments qui provoquent de la somnolence. Vrai ?",v:false,s:"tiredness",e:"Certains médicaments altèrent la vigilance ; on vérifie la notice et l'avis du médecin avant de conduire."},
+  {cat:"securite",q:"Les drogues, même « douces », sont incompatibles avec la conduite. Vrai ?",v:true,s:"alcohol",e:"Toute substance altérant la vigilance ou les réflexes est interdite au volant."},
+  {cat:"securite",q:"On peut transporter un bébé sur les genoux d'un adulte attaché. Vrai ?",v:false,s:"childseat",e:"Un bébé doit être dans un siège homologué ; sur les genoux il serait projeté en cas de choc."},
+  {cat:"securite",q:"La ceinture protège surtout lors des chocs frontaux et des tonneaux. Vrai ?",v:true,s:"seatbelt",e:"La ceinture retient le corps et évite l'éjection ou le choc contre l'habitacle."},
+  {cat:"securite",q:"On peut retirer sa ceinture sur un trajet très court en ville. Vrai ?",v:false,s:"seatbelt",e:"La ceinture est obligatoire dès qu'on roule, même sur un court trajet à faible vitesse."},
+  {cat:"securite",q:"L'alcool diminue le champ visuel et allonge le temps de réaction. Vrai ?",v:true,s:"alcohol",e:"L'alcool rétrécit la vision périphérique et ralentit les réflexes, augmentant fortement le risque."},
+  {cat:"securite",q:"On peut écrire un SMS au feu rouge. Vrai ?",v:false,s:"phone",e:"Manipuler son téléphone est interdit même à l'arrêt au feu, moteur tournant."},
+  {cat:"securite",q:"Un appuie-tête bien réglé réduit le coup du lapin en cas de choc arrière. Vrai ?",v:true,s:"seatbelt",e:"Réglé à hauteur du crâne, l'appuie-tête limite l'hyperextension du cou lors d'un choc arrière."},
+  {cat:"securite",q:"On peut conduire pieds nus ou en tongs sans aucun risque. Vrai ?",v:false,s:"tiredness",e:"Des chaussures inadaptées peuvent glisser des pédales ; mieux vaut un chaussage qui tient bien."},
+  {cat:"securite",q:"Vérifier ses pneus (pression, usure) fait partie de l'entretien de sécurité. Vrai ?",v:true,s:"vest",e:"Des pneus en bon état et bien gonflés sont essentiels pour l'adhérence et le freinage."},
+  {cat:"securite",q:"On peut laisser un enfant seul dans la voiture en plein soleil quelques minutes. Vrai ?",v:false,s:"childseat",e:"La température monte très vite : ne jamais laisser un enfant seul dans un véhicule."},
+  {cat:"securite",q:"Conduire en ayant bu « juste un verre » est sans danger. Vrai ?",v:false,s:"alcohol",e:"Même une faible alcoolémie altère la conduite ; le risque commence dès le premier verre."},
+  {cat:"securite",q:"Le téléphone en mode mains-libres est autorisé en conduisant. Vrai ?",v:true,s:"phone",e:"Le mains-libres est permis, mais une conversation reste une source de distraction à limiter."},
+  {cat:"securite",q:"On ajuste rétroviseurs et siège AVANT de démarrer. Vrai ?",v:true,s:"seatbelt",e:"Les réglages se font à l'arrêt pour ne pas se déconcentrer en roulant."},
+  {cat:"securite",q:"La fatigue peut provoquer des micro-sommeils de quelques secondes très dangereux. Vrai ?",v:true,s:"tiredness",e:"Un micro-sommeil à 100 km/h fait parcourir des dizaines de mètres sans contrôle."},
+  {cat:"securite",q:"On peut fumer en conduisant avec des enfants dans l'habitacle fermé. Vrai ?",v:false,s:"childseat",e:"Fumer en présence d'enfants dans un véhicule est interdit pour protéger leur santé."},
+  {cat:"securite",q:"Un airbag remplace la ceinture de sécurité. Vrai ?",v:false,s:"seatbelt",e:"L'airbag complète la ceinture mais ne la remplace pas ; sans ceinture il peut même blesser."},
+  {cat:"securite",q:"On vérifie le niveau des feux et clignotants régulièrement. Vrai ?",v:true,s:"headlights",e:"Des feux fonctionnels assurent d'être vu et de signaler ses intentions ; on les contrôle souvent."},
+  {cat:"securite",q:"On peut conduire avec un plâtre au pied droit si on se sent capable. Vrai ?",v:false,s:"tiredness",e:"Un membre immobilisé compromet le contrôle des pédales ; on ne conduit pas dans cet état."},
+  {cat:"securite",q:"Le triangle et le gilet réfléchissant doivent être à bord du véhicule. Vrai ?",v:true,s:"vest",e:"Le triangle de présignalisation et le gilet sont des équipements de sécurité obligatoires à bord."},
+  {cat:"securite",q:"On peut dépasser le nombre de passagers prévu si ce sont des enfants. Vrai ?",v:false,s:"childseat",e:"Le nombre de places et de ceintures est limité ; on ne transporte jamais plus que prévu."},
+  {cat:"securite",q:"Boire un café annule complètement les effets de l'alcool. Vrai ?",v:false,s:"alcohol",e:"Le café ne fait pas baisser l'alcoolémie ; seul le temps élimine l'alcool."},
+  {cat:"securite",q:"On garde les mains sur le volant et on évite de manger en conduisant. Vrai ?",v:true,s:"phone",e:"Manger, se maquiller ou manipuler des objets détourne l'attention : à éviter au volant."},
+  {cat:"securite",q:"Les feux de détresse servent à signaler un danger ou un arrêt imprévu. Vrai ?",v:true,s:"vest",e:"On les utilise pour prévenir d'un danger (panne, ralentissement brusque), pas pour stationner illégalement."},
+  {cat:"securite",q:"On peut conduire avec un pare-brise fortement fissuré dans le champ de vision. Vrai ?",v:false,s:"headlights",e:"Une fissure gênant la vision est interdite : elle réduit la visibilité et la résistance du pare-brise."},
+  {cat:"securite",q:"Le temps d'élimination de l'alcool est d'environ un verre par heure en moyenne. Vrai ?",v:true,s:"alcohol",e:"L'organisme élimine l'alcool lentement ; mieux vaut ne pas conduire après avoir bu."},
+  {cat:"securite",q:"On peut tenir son téléphone pour le GPS si on le regarde juste de temps en temps. Vrai ?",v:false,s:"phone",e:"Le téléphone doit être fixé sur un support ; on ne le tient jamais en main."},
+  {cat:"securite",q:"Le siège enfant dos à la route protège mieux les nourrissons. Vrai ?",v:true,s:"childseat",e:"Le siège dos à la route répartit mieux les forces sur le corps fragile du nourrisson en cas de choc."},
+  {cat:"securite",q:"On peut désactiver l'airbag passager si un siège dos à la route y est installé. Vrai ?",v:true,s:"childseat",e:"Avec un siège dos à la route à l'avant, on désactive l'airbag passager pour éviter une blessure."},
+  {cat:"securite",q:"La conduite sous stress ou colère intense augmente le risque d'accident. Vrai ?",v:true,s:"tiredness",e:"Les émotions fortes nuisent au jugement et à l'anticipation ; on se calme avant de conduire."},
+  {cat:"securite",q:"On peut conduire la nuit avec des lunettes de soleil pour le confort. Vrai ?",v:false,s:"headlights",e:"Les lunettes de soleil la nuit réduisent dangereusement la vision ; on les retire."},
+  {cat:"securite",q:"On contrôle ses angles morts en plus des rétroviseurs avant de changer de file. Vrai ?",v:true,s:"phone",e:"Un coup d'œil par-dessus l'épaule complète les rétroviseurs pour couvrir l'angle mort."},
+  {cat:"securite",q:"Un enfant peut s'asseoir à l'avant dès qu'il le souhaite. Vrai ?",v:false,s:"childseat",e:"L'installation des enfants à l'avant est réglementée selon l'âge/taille et la présence d'airbag."},
+  {cat:"securite",q:"Boucler sa ceinture réduit fortement le risque de décès en cas d'accident. Vrai ?",v:true,s:"seatbelt",e:"La ceinture est l'un des équipements qui sauvent le plus de vies sur la route."},
+  {cat:"securite",q:"On peut rouler avec un feu stop défectueux le temps de le réparer plus tard. Vrai ?",v:false,s:"headlights",e:"Un feu stop défaillant empêche de signaler son freinage : on le répare sans délai."},
+  {cat:"securite",q:"L'usage du klaxon est réservé à la prévention d'un danger. Vrai ?",v:true,s:"horn",e:"Le klaxon sert à avertir d'un danger, pas à exprimer son impatience."},
+  {cat:"securite",q:"On peut transporter des objets lourds non arrimés sur la plage arrière. Vrai ?",v:false,s:"seatbelt",e:"Un objet non arrimé devient un projectile dangereux en cas de freinage ou de choc."},
+  {cat:"securite",q:"Conduire fatigué double le risque comparé à une conduite reposée. Vrai ?",v:true,s:"tiredness",e:"La fatigue dégrade vigilance et réflexes, augmentant nettement le risque d'accident."},
+  {cat:"securite",q:"On peut prêter le volant à quelqu'un sans permis sur un parking privé désert. Vrai ?",v:false,s:"alcohol",e:"Conduire sans permis valable est interdit ; on ne confie pas le véhicule à un conducteur non habilité."},
+  {cat:"securite",q:"Régler la climatisation ou la radio doit idéalement se faire à l'arrêt. Vrai ?",v:true,s:"phone",e:"Les manipulations détournent le regard : on les fait à l'arrêt ou via des commandes au volant."},
+  {cat:"securite",q:"Un conducteur novice est soumis à des règles plus strictes (alcool, accompagnement). Vrai ?",v:true,s:"alcohol",e:"Les jeunes conducteurs ont des restrictions renforcées pendant la période probatoire."},
+  {cat:"securite",q:"On peut laisser dépasser un long objet par la fenêtre sans signalisation. Vrai ?",v:false,s:"vest",e:"Tout dépassement de charge doit être signalé et sécurisé selon la réglementation."},
+  {cat:"securite",q:"Le port de la ceinture concerne aussi la femme enceinte, correctement positionnée. Vrai ?",v:true,s:"seatbelt",e:"La femme enceinte porte la ceinture, sangle abdominale sous le ventre, pour protéger mère et enfant."},
+  {cat:"securite",q:"On peut conduire avec des écouteurs dans les deux oreilles. Vrai ?",v:false,s:"phone",e:"Les écouteurs isolent des bruits de la route (sirènes, klaxons) ; leur usage au volant est interdit."},
+  {cat:"securite",q:"Vérifier l'absence d'enfants ou d'animaux derrière le véhicule avant de reculer est essentiel. Vrai ?",v:true,s:"reverse",e:"L'arrière est une zone à fort angle mort : on contrôle avant toute marche arrière."},
+  {cat:"securite",q:"On peut faire le plein moteur allumé pour gagner du temps. Vrai ?",v:false,s:"vest",e:"On coupe le moteur lors du ravitaillement : risque d'incendie avec les vapeurs de carburant."},
+  {cat:"securite",q:"Un conducteur qui a bu peut surestimer ses capacités. Vrai ?",v:true,s:"alcohol",e:"L'alcool donne une fausse confiance et fait sous-estimer les dangers : un piège classique."},
+  {cat:"securite",q:"On peut utiliser le téléphone en main si on est arrêté en double file. Vrai ?",v:false,s:"phone",e:"Arrêté en double file moteur tournant, on reste considéré comme conduisant : téléphone en main interdit."},
+  {cat:"securite",q:"L'eau, le repos et l'air frais aident à lutter ponctuellement contre la somnolence, mais la vraie solution est de dormir. Vrai ?",v:true,s:"tiredness",e:"Ces astuces ne font que retarder ; face à la somnolence, la seule solution sûre est de s'arrêter dormir."},
+  {cat:"securite",q:"On peut rouler avec des freins qui font un bruit anormal en attendant. Vrai ?",v:false,s:"vest",e:"Un bruit de freins peut annoncer une défaillance ; on fait vérifier sans tarder."},
+  {cat:"securite",q:"On installe le siège auto selon la notice du fabricant et du véhicule. Vrai ?",v:true,s:"childseat",e:"Une installation conforme à la notice garantit l'efficacité du siège enfant."},
+  {cat:"securite",q:"On peut accélérer brusquement avec un enfant non attaché « juste pour rejoindre la route ». Vrai ?",v:false,s:"childseat",e:"L'enfant doit être attaché dès le démarrage ; aucune manœuvre ne se fait avec un enfant libre."},
+  {cat:"securite",q:"Le rétroviseur intérieur en position nuit réduit l'éblouissement par l'arrière. Vrai ?",v:true,s:"headlights",e:"La position « nuit » du rétroviseur atténue les phares des véhicules qui suivent."},
+  {cat:"securite",q:"On peut conduire avec une seule main en permanence sans risque. Vrai ?",v:false,s:"phone",e:"Tenir le volant à deux mains assure un meilleur contrôle, surtout en urgence."},
+  {cat:"securite",q:"Le défaut d'entretien (freins, pneus, direction) peut causer un accident. Vrai ?",v:true,s:"vest",e:"Un entretien régulier prévient les défaillances mécaniques dangereuses."},
+  {cat:"securite",q:"On peut transporter des bouteilles de gaz dans l'habitacle sans précaution. Vrai ?",v:false,s:"vest",e:"Les matières dangereuses exigent des précautions strictes ; pas dans l'habitacle sans sécurité."},
+  {cat:"securite",q:"Un conducteur malade (fièvre, vertiges) devrait éviter de prendre le volant. Vrai ?",v:true,s:"tiredness",e:"La maladie altère la vigilance et les réflexes ; mieux vaut différer le trajet."},
+  {cat:"securite",q:"Le port de la ceinture est inutile sur la banquette arrière car on est protégé par les sièges avant. Vrai ?",v:false,s:"seatbelt",e:"Sans ceinture, un passager arrière est projeté et peut blesser les occupants avant : la ceinture reste vitale."},
+  {cat:"securite",q:"On peut conduire en regardant fréquemment son téléphone posé sur les genoux. Vrai ?",v:false,s:"phone",e:"Regarder son téléphone détourne le regard de la route : c'est une distraction majeure et interdite."},
+  {cat:"securite",q:"Adopter une conduite souple et anticipative réduit les risques et la consommation. Vrai ?",v:true,s:"distance",e:"Anticiper et éviter les à-coups améliore la sécurité et l'économie de carburant."},
+  {cat:"securite",q:"On peut ignorer un voyant d'alerte moteur tant que la voiture roule. Vrai ?",v:false,s:"vest",e:"Un voyant d'alerte peut signaler un problème de sécurité : on le fait vérifier rapidement."},
+  {cat:"securite",q:"Le respect des distances et de la vitesse est la meilleure prévention des accidents. Vrai ?",v:true,s:"distance",e:"Vitesse adaptée et distances suffisantes laissent le temps de réagir : c'est la base de la sécurité."},
+];
+
+const CATEGORIES = [
+  {id:"feux",nom:"Feux de signalisation",color:"#ff5a5f",emoji:"🚦"},
+  {id:"panneaux",nom:"Panneaux",color:"#ffb400",emoji:"🛑"},
+  {id:"routes",nom:"Routes & vitesse",color:"#4cc9f0",emoji:"🛣️"},
+  {id:"priorite",nom:"Priorités",color:"#80ed99",emoji:"↔️"},
+  {id:"securite",nom:"Sécurité",color:"#c77dff",emoji:"🦺"},
+];
+const COULEURS_VOITURE = [
+  {id:"rouge",nom:"Rouge",hex:"#e63946"},{id:"bleu",nom:"Bleu",hex:"#1d6ef0"},
+  {id:"noir",nom:"Noir",hex:"#1a1a1a"},{id:"blanc",nom:"Blanc",hex:"#f1f1f1"},
+  {id:"vert",nom:"Vert",hex:"#2a9d8f"},{id:"jaune",nom:"Jaune",hex:"#ffd60a"},
+  {id:"orange",nom:"Orange",hex:"#fb8500"},{id:"violet",nom:"Violet",hex:"#7209b7"},
+];
+const JANTES = [
+  {id:"classic",nom:"Classique"},{id:"sport",nom:"Sport"},
+  {id:"luxe",nom:"Luxe doré"},{id:"racing",nom:"Racing"},
+];
+const VEHICULES = [
+  {id:"citadine",nom:"Citadine",emoji:"🚗"},{id:"berline",nom:"Berline",emoji:"🚙"},
+  {id:"sport",nom:"Sportive",emoji:"🏎️"},{id:"suv",nom:"SUV",emoji:"🚐"},
+  {id:"luxe",nom:"Limousine",emoji:"🚘"},
+];
+
+// ====================== VOITURE SVG ======================
+function VoitureSVG({ couleur = "#e63946", jante = "classic", taille = 260, anim = false }) {
+  const janteFill = jante === "luxe" ? "#d4af37" : jante === "racing" ? "#ff5a5f" : jante === "sport" ? "#555" : "#ccc";
+  return (
+    <svg width={taille} height={taille * 0.55} viewBox="0 0 300 165" style={{ overflow: "visible" }}>
+      <defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={couleur} stopOpacity="1" />
+        <stop offset="100%" stopColor={couleur} stopOpacity="0.7" />
+      </linearGradient></defs>
+      <ellipse cx="150" cy="150" rx="120" ry="12" fill="rgba(0,0,0,0.25)" />
+      <path d="M30 110 Q35 70 75 65 L110 45 Q120 38 145 38 L185 38 Q205 40 215 60 L255 70 Q275 75 275 105 L275 118 Q275 125 265 125 L40 125 Q30 125 30 118 Z" fill="url(#body)" stroke="rgba(0,0,0,0.25)" strokeWidth="2" />
+      <path d="M115 50 L150 47 L150 65 L100 65 Q105 54 115 50 Z" fill="#bfe3ff" opacity="0.9" />
+      <path d="M158 47 L188 49 Q200 52 206 64 L158 65 Z" fill="#bfe3ff" opacity="0.9" />
+      <circle cx="263" cy="95" r="6" fill="#fff3b0" /><circle cx="42" cy="100" r="4" fill="#ff6b6b" />
+      {[88, 222].map((cx) => (
+        <g key={cx} style={anim ? { transformOrigin: `${cx}px 130px`, animation: "spin 0.6s linear infinite" } : {}}>
+          <circle cx={cx} cy="130" r="22" fill="#111" /><circle cx={cx} cy="130" r="11" fill={janteFill} /><circle cx={cx} cy="130" r="3" fill="#222" />
+          {jante === "racing" && [0,72,144,216,288].map((a) => (<rect key={a} x={cx-1.5} y={119} width="3" height="11" fill="#222" transform={`rotate(${a} ${cx} 130)`} />))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+// ====================== SCÈNE ======================
+function Scene({ q, couleur, jante, feedback }) {
+  const bg = "linear-gradient(#9fd6ff 0%, #cdeaff 55%, #6b7a55 55%, #5a6647 100%)";
+  let element = null;
+  if (q.cat === "feux") {
+    const lit = (q.s==="redlight"||q.s==="rightturn"||q.s==="pedestrian") ? "rouge"
+      : (q.s==="orangefix"||q.s==="orangeblink") ? "orange"
+      : q.s==="brokenlight" ? "off" : "vert";
+    element = (
+      <div style={{ position:"absolute", right:"12%", top:"8%", background:"#1a1a1a", padding:7, borderRadius:10 }}>
+        {["rouge","orange","vert"].map((c) => {
+          const map = { rouge:"#ff3b30", orange:"#ff9500", vert:"#34c759" };
+          const on = lit === c;
+          return <div key={c} style={{ width:22,height:22,borderRadius:"50%",margin:"4px 0",background:on?map[c]:"#333",boxShadow:on?`0 0 16px ${map[c]}`:"none",opacity:on?1:0.35 }} />;
+        })}
+      </div>
+    );
+  } else if (q.s === "stop") {
+    element = <div style={{ position:"absolute",right:"14%",top:"14%",width:54,height:54,background:"#d32f2f",color:"#fff",clipPath:"polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:13 }}>STOP</div>;
+  } else if (q.s === "yield") {
+    element = <div style={{ position:"absolute",right:"14%",top:"12%",width:0,height:0,borderLeft:"28px solid transparent",borderRight:"28px solid transparent",borderTop:"48px solid #d32f2f",filter:"drop-shadow(0 0 0 #fff)" }} />;
+  }
+  return (
+    <div style={{ position:"relative",height:200,borderRadius:18,overflow:"hidden",background:bg,marginBottom:18,border:"1px solid rgba(0,0,0,0.1)" }}>
+      <div style={{ position:"absolute",bottom:28,left:0,right:0,height:4,background:"repeating-linear-gradient(90deg,#fff 0 24px,transparent 24px 48px)",opacity:0.8 }} />
+      {element}
+      <div style={{ position:"absolute",bottom:18,left:feedback==="ok"?"40%":"12%",transition:"all 0.8s ease" }}>
+        <VoitureSVG couleur={couleur} jante={jante} taille={150} anim={feedback==="ok"} />
+      </div>
+    </div>
+  );
+}
+
+// ====================== APP ======================
+function App() {
+  const [page, setPage] = useState("accueil");
+  const [params, setParams] = useState({ son: true, vibration: true });
+  const [garage, setGarage] = useState({ vehicules:["citadine"], couleurs:["rouge"], jantes:["classic"] });
+  const [voitureActive, setVoitureActive] = useState({ vehicule:"citadine", couleur:"rouge", jante:"classic" });
+  const [partie, setPartie] = useState(null);
+  const [tempsRestant, setTempsRestant] = useState(1800);
+  const [resultat, setResultat] = useState(null);
+  const [filtreCat, setFiltreCat] = useState("toutes");
+  const timerRef = useRef(null);
+  const couleurHex = COULEURS_VOITURE.find(c=>c.id===voitureActive.couleur)?.hex || "#e63946";
+
+  useEffect(() => {
+    if (partie && !resultat) {
+      timerRef.current = setInterval(() => {
+        setTempsRestant(prev => {
+          if (prev <= 1) { clearInterval(timerRef.current); terminerPartie(partie.fautes); return 0; }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timerRef.current);
+    }
+  }, [partie, resultat]);
+
+  function vibrer(){ if(params.vibration && navigator.vibrate) navigator.vibrate(80); }
+
+  function lancerPartie(cat){
+    let pool = QUESTIONS;
+    if(cat && cat!=="toutes") pool = QUESTIONS.filter(q=>q.cat===cat);
+    const qs = [...pool].sort(()=>Math.random()-0.5).slice(0,30);
+    setPartie({ questions: qs, index:0, fautes:0, feedback:null });
+    setTempsRestant(1800); setResultat(null); setPage("partie");
+  }
+
+  function repondre(choixIndex, q){
+    if(partie.feedback) return;
+    const bonneRep = q.v ? 0 : 1;
+    const aBon = choixIndex === bonneRep;
+    vibrer();
+    if(aBon){ setPartie(p=>({...p, feedback:"ok"})); setTimeout(()=>questionSuivante(), 1100); }
+    else { setPartie(p=>({...p, feedback:"ko", fautes:p.fautes+1})); }
+  }
+
+  function questionSuivante(){
+    setPartie(p=>{
+      if(!p) return p;
+      if(p.index+1 >= p.questions.length){ terminerPartie(p.fautes); return p; }
+      return {...p, index:p.index+1, feedback:null};
+    });
+  }
+
+  function terminerPartie(fautes){
+    clearInterval(timerRef.current);
+    let gain=null;
+    if(fautes<5){
+      const dispo = VEHICULES.filter(v=>!garage.vehicules.includes(v.id));
+      if(dispo.length){ const v=dispo[Math.floor(Math.random()*dispo.length)]; setGarage(g=>({...g,vehicules:[...g.vehicules,v.id]})); gain={type:"vehicule",item:v}; }
+      else gain={type:"rien",message:"Tous les véhicules débloqués ! Bravo 🏆"};
+    } else if(fautes<=15){
+      const dC=COULEURS_VOITURE.filter(c=>!garage.couleurs.includes(c.id));
+      const dJ=JANTES.filter(j=>!garage.jantes.includes(j.id));
+      const pool=[...dC.map(c=>({type:"couleur",item:c})),...dJ.map(j=>({type:"jante",item:j}))];
+      if(pool.length){ const ch=pool[Math.floor(Math.random()*pool.length)];
+        if(ch.type==="couleur") setGarage(g=>({...g,couleurs:[...g.couleurs,ch.item.id]}));
+        else setGarage(g=>({...g,jantes:[...g.jantes,ch.item.id]}));
+        gain=ch;
+      } else gain={type:"rien",message:"Tout est déjà débloqué ! 🎉"};
+    } else gain={type:"rien",message:"Trop de fautes, aucune récompense cette fois."};
+    setResultat({fautes,gain});
+  }
+
+  const fmt = s => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,"0")}`;
+  const C={bg:"#0f1419",card:"#1a2332",accent:"#ffb400",accent2:"#4cc9f0",text:"#e8eef5",sub:"#8b9bb0"};
+  const titre={fontSize:26,fontWeight:800,marginBottom:16};
+  const sousTitre={fontSize:14,color:C.sub,margin:"22px 0 10px",textTransform:"uppercase",letterSpacing:1};
+  const grid={display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10};
+  const btnPrimary={width:"100%",marginTop:18,background:`linear-gradient(135deg,${C.accent},#ff8c00)`,color:"#1a1200",border:"none",borderRadius:16,padding:"16px",fontSize:17,fontWeight:800,cursor:"pointer",boxShadow:"0 10px 24px rgba(255,180,0,0.25)"};
+  const cellSty=(actif,ok)=>({background:actif?"#1f3a5f":"#141d2b",border:actif?`2px solid ${C.accent}`:"1px solid #25344a",borderRadius:14,padding:"12px 6px",color:C.text,cursor:ok?"pointer":"not-allowed",textAlign:"center",opacity:ok?1:0.45});
+  const NAV=[{id:"accueil",icon:"🏠",label:"Accueil"},{id:"garage",icon:"🚗",label:"Mes voitures"},{id:"jouer",icon:"▶️",label:"Jouer"},{id:"categories",icon:"📚",label:"Réviser"},{id:"params",icon:"⚙️",label:"Réglages"}];
+
+  function Stat({label,val}){return <div style={{flex:1,background:C.card,borderRadius:16,padding:14,textAlign:"center"}}><div style={{fontSize:24,fontWeight:800,color:C.accent}}>{val}</div><div style={{fontSize:12,color:C.sub}}>{label}</div></div>;}
+
+  function PageAccueil(){
+    const v=VEHICULES.find(x=>x.id===voitureActive.vehicule);
+    return <div style={{padding:22}}>
+      <p style={{color:C.accent,fontWeight:700,letterSpacing:2,fontSize:13,margin:0}}>קוד הדרך · CODE DE LA ROUTE</p>
+      <h1 style={{fontSize:30,margin:"4px 0 20px",fontWeight:800}}>Permis Israël 🇮🇱</h1>
+      <div style={{background:"linear-gradient(135deg,#1f3a5f,#16202e)",borderRadius:24,padding:"30px 20px",textAlign:"center",boxShadow:"0 20px 50px rgba(0,0,0,0.4)"}}>
+        <p style={{color:C.sub,margin:"0 0 6px"}}>Votre véhicule</p>
+        <VoitureSVG couleur={couleurHex} jante={voitureActive.jante} taille={240}/>
+        <p style={{fontSize:18,fontWeight:700,marginTop:10}}>{v.emoji} {v.nom}</p>
+      </div>
+      <div style={{display:"flex",gap:12,marginTop:18}}>
+        <Stat label="Véhicules" val={garage.vehicules.length}/><Stat label="Couleurs" val={garage.couleurs.length}/><Stat label="Jantes" val={garage.jantes.length}/>
+      </div>
+      <p style={{textAlign:"center",color:C.sub,marginTop:18,fontSize:13}}>354 questions · 5 catégories</p>
+      <button onClick={()=>lancerPartie("toutes")} style={btnPrimary}>▶️ Lancer une session</button>
+    </div>;
+  }
+
+  function PageGarage(){
+    return <div style={{padding:22}}>
+      <h1 style={titre}>Mes voitures 🚗</h1>
+      <div style={{background:"linear-gradient(135deg,#1f3a5f,#16202e)",borderRadius:22,padding:24,textAlign:"center",marginBottom:22}}>
+        <VoitureSVG couleur={couleurHex} jante={voitureActive.jante} taille={220}/>
+      </div>
+      <h3 style={sousTitre}>Véhicules débloqués</h3>
+      <div style={grid}>{VEHICULES.map(v=>{const ok=garage.vehicules.includes(v.id);const actif=voitureActive.vehicule===v.id;
+        return <button key={v.id} disabled={!ok} onClick={()=>setVoitureActive(s=>({...s,vehicule:v.id}))} style={cellSty(actif,ok)}>
+          <div style={{fontSize:30}}>{ok?v.emoji:"🔒"}</div><div style={{fontSize:12,marginTop:4}}>{v.nom}</div></button>;})}</div>
+      <h3 style={sousTitre}>Couleurs</h3>
+      <div style={grid}>{COULEURS_VOITURE.map(c=>{const ok=garage.couleurs.includes(c.id);const actif=voitureActive.couleur===c.id;
+        return <button key={c.id} disabled={!ok} onClick={()=>setVoitureActive(s=>({...s,couleur:c.id}))} style={cellSty(actif,ok)}>
+          <div style={{width:32,height:32,borderRadius:"50%",background:c.hex,margin:"0 auto",border:"2px solid rgba(255,255,255,0.3)"}}/><div style={{fontSize:11,marginTop:6}}>{ok?c.nom:"🔒"}</div></button>;})}</div>
+      <h3 style={sousTitre}>Jantes</h3>
+      <div style={grid}>{JANTES.map(j=>{const ok=garage.jantes.includes(j.id);const actif=voitureActive.jante===j.id;
+        return <button key={j.id} disabled={!ok} onClick={()=>setVoitureActive(s=>({...s,jante:j.id}))} style={cellSty(actif,ok)}>
+          <div style={{fontSize:26}}>{ok?"⚙️":"🔒"}</div><div style={{fontSize:11,marginTop:4}}>{j.nom}</div></button>;})}</div>
+    </div>;
+  }
+
+  function PageJouer(){
+    return <div style={{padding:22}}>
+      <h1 style={titre}>Lancer une partie ▶️</h1>
+      <div style={{background:C.card,borderRadius:20,padding:24}}>
+        <p style={{color:C.sub,lineHeight:1.6}}>Session : <b style={{color:C.text}}>30 questions</b> en <b style={{color:C.text}}>30 minutes</b> max.</p>
+        <ul style={{color:C.sub,lineHeight:1.9,paddingLeft:18}}>
+          <li>Moins de 5 fautes → 🏆 nouveau véhicule</li>
+          <li>Entre 5 et 15 fautes → 🎨 couleur ou jantes</li>
+          <li>Entre 15 et 30 fautes → aucune récompense</li>
+        </ul>
+      </div>
+      <h3 style={sousTitre}>S'entraîner sur une catégorie</h3>
+      <div style={{display:"flex",flexDirection:"column",gap:10}}>
+        <button onClick={()=>lancerPartie("toutes")} style={{...btnPrimary,marginTop:0}}>Toutes catégories</button>
+        {CATEGORIES.map(cat=>(
+          <button key={cat.id} onClick={()=>lancerPartie(cat.id)} style={{background:C.card,border:"none",borderLeft:`5px solid ${cat.color}`,borderRadius:14,padding:"14px 18px",color:C.text,display:"flex",alignItems:"center",gap:12,fontSize:15,fontWeight:600,cursor:"pointer"}}>
+            <span style={{fontSize:20}}>{cat.emoji}</span>{cat.nom}
+            <span style={{marginLeft:"auto",color:C.sub,fontSize:13}}>{QUESTIONS.filter(q=>q.cat===cat.id).length} Q</span>
+          </button>
+        ))}
+      </div>
+    </div>;
+  }
+
+  function PageCategories(){
+    const [open,setOpen]=useState(null);
+    return <div style={{padding:22}}>
+      <h1 style={titre}>Réviser 📚</h1>
+      <p style={{color:C.sub,marginTop:-8}}>Apprenez par thème, avec explications.</p>
+      {CATEGORIES.map(cat=>{const qs=QUESTIONS.filter(q=>q.cat===cat.id);const ouvert=open===cat.id;
+        return <div key={cat.id} style={{marginBottom:14}}>
+          <button onClick={()=>setOpen(ouvert?null:cat.id)} style={{width:"100%",background:C.card,border:"none",borderLeft:`5px solid ${cat.color}`,borderRadius:14,padding:"16px 18px",color:C.text,display:"flex",alignItems:"center",gap:12,fontSize:16,fontWeight:600,cursor:"pointer"}}>
+            <span style={{fontSize:22}}>{cat.emoji}</span>{cat.nom}
+            <span style={{marginLeft:"auto",color:C.sub,fontSize:13}}>{qs.length} fiches {ouvert?"▲":"▼"}</span>
+          </button>
+          {ouvert && qs.map((q,i)=>(
+            <div key={i} style={{background:"#141d2b",borderRadius:12,padding:16,margin:"8px 0 0",marginLeft:10}}>
+              <p style={{margin:"0 0 6px",fontWeight:600}}>❓ {q.q}</p>
+              <p style={{margin:0,color:cat.color,fontSize:13,fontWeight:700}}>Réponse : {q.v?"Oui / Vrai":"Non / Faux"}</p>
+              <p style={{margin:"6px 0 0",color:C.sub,fontSize:13,lineHeight:1.5}}>{q.e}</p>
+            </div>))}
+        </div>;})}
+    </div>;
+  }
+
+  function Reglage({label,children}){return <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderBottom:"1px solid #25344a"}}><span>{label}</span>{children}</div>;}
+
+  function PageParams(){
+    return <div style={{padding:22}}>
+      <h1 style={titre}>Réglages ⚙️</h1>
+      <div style={{background:C.card,borderRadius:18,overflow:"hidden"}}>
+        <Reglage label="Langue"><span style={{color:C.sub}}>Français</span></Reglage>
+        <Reglage label="Son"><Toggle on={params.son} onClick={()=>setParams(p=>({...p,son:!p.son}))} C={C}/></Reglage>
+        <Reglage label="Vibrations"><Toggle on={params.vibration} onClick={()=>setParams(p=>({...p,vibration:!p.vibration}))} C={C}/></Reglage>
+      </div>
+      <button onClick={()=>{setGarage({vehicules:["citadine"],couleurs:["rouge"],jantes:["classic"]});setVoitureActive({vehicule:"citadine",couleur:"rouge",jante:"classic"});}} style={{...btnPrimary,background:"#33405a",color:C.text}}>🔄 Réinitialiser le garage</button>
+    </div>;
+  }
+
+  function PagePartie(){
+    if(resultat){
+      const g=resultat.gain;
+      return <div style={{padding:22,textAlign:"center"}}>
+        <h1 style={{...titre,fontSize:30}}>Session terminée !</h1>
+        <div style={{background:C.card,borderRadius:22,padding:28,marginTop:10}}>
+          <div style={{fontSize:50}}>{resultat.fautes<5?"🏆":resultat.fautes<=15?"🎨":"😅"}</div>
+          <p style={{fontSize:20,fontWeight:700,margin:"8px 0"}}>{resultat.fautes} faute{resultat.fautes>1?"s":""} sur {partie.questions.length}</p>
+          {g.type==="vehicule"&&<div style={{marginTop:12}}><p style={{color:C.accent,fontWeight:700}}>Nouveau véhicule débloqué !</p><div style={{fontSize:40}}>{g.item.emoji}</div><p>{g.item.nom}</p></div>}
+          {g.type==="couleur"&&<div style={{marginTop:12}}><p style={{color:C.accent,fontWeight:700}}>Nouvelle couleur débloquée !</p><div style={{width:44,height:44,borderRadius:"50%",background:g.item.hex,margin:"8px auto"}}/><p>{g.item.nom}</p></div>}
+          {g.type==="jante"&&<div style={{marginTop:12}}><p style={{color:C.accent,fontWeight:700}}>Nouvelles jantes débloquées !</p><div style={{fontSize:40}}>⚙️</div><p>{g.item.nom}</p></div>}
+          {g.type==="rien"&&<p style={{color:C.sub,marginTop:12}}>{g.message}</p>}
+        </div>
+        <button onClick={()=>lancerPartie("toutes")} style={btnPrimary}>Rejouer</button>
+        <button onClick={()=>{setPartie(null);setResultat(null);setPage("garage");}} style={{...btnPrimary,background:"#33405a",color:C.text}}>Voir mon garage</button>
+      </div>;
+    }
+    const q=partie.questions[partie.index];
+    const cat=CATEGORIES.find(c=>c.id===q.cat);
+    return <div style={{padding:22}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+        <span style={{color:C.sub,fontWeight:600}}>Question {partie.index+1}/{partie.questions.length}</span>
+        <span style={{background:C.card,padding:"6px 14px",borderRadius:20,fontWeight:700,color:tempsRestant<60?"#ff5a5f":C.accent2}}>⏱ {fmt(tempsRestant)}</span>
+        <span style={{color:"#ff5a5f",fontWeight:700}}>❌ {partie.fautes}</span>
+      </div>
+      <div style={{height:6,background:"#25344a",borderRadius:4,marginBottom:16}}>
+        <div style={{height:"100%",width:`${(partie.index/partie.questions.length)*100}%`,background:C.accent,borderRadius:4,transition:"width 0.3s"}}/>
+      </div>
+      <Scene q={q} couleur={couleurHex} jante={voitureActive.jante} feedback={partie.feedback}/>
+      <span style={{background:cat.color,color:"#0f1419",padding:"3px 10px",borderRadius:20,fontSize:12,fontWeight:700}}>{cat.nom}</span>
+      <h2 style={{fontSize:20,margin:"12px 0 18px",lineHeight:1.35}}>{q.q}</h2>
+      {(!partie.feedback || partie.feedback==="ok") ? (
+        <div style={{display:"flex",flexDirection:"column",gap:12}}>
+          {["Oui / Vrai / Je m'arrête","Non / Faux / Je continue"].map((opt,i)=>(
+            <button key={i} onClick={()=>repondre(i,q)} disabled={partie.feedback==="ok"}
+              style={{background:partie.feedback==="ok"&&i===(q.v?0:1)?"#1b5e20":C.card,border:"1px solid #2a3a52",color:C.text,padding:"16px 18px",borderRadius:14,fontSize:16,textAlign:"left",cursor:"pointer",fontWeight:600}}>{opt}</button>
+          ))}
+        </div>
+      ) : (
+        <div>
+          <div style={{background:"#3a1518",border:"1px solid #ff5a5f",borderRadius:14,padding:18}}>
+            <p style={{margin:0,fontWeight:800,color:"#ff5a5f"}}>❌ Faux</p>
+            <p style={{margin:"8px 0 0",lineHeight:1.55,color:C.text}}>Bonne réponse : <b>{q.v?"Oui / Vrai":"Non / Faux"}</b></p>
+            <p style={{margin:"8px 0 0",lineHeight:1.55,color:C.sub}}>{q.e}</p>
+          </div>
+          <button onClick={questionSuivante} style={btnPrimary}>Question suivante →</button>
+        </div>
+      )}
+      <button onClick={()=>{clearInterval(timerRef.current);setPartie(null);setResultat(null);setPage("accueil");}} style={{background:"none",border:"none",color:C.sub,marginTop:16,cursor:"pointer",width:"100%"}}>Abandonner la session</button>
+    </div>;
+  }
+
+  return (
+    <div style={{fontFamily:"'Outfit',system-ui,sans-serif",background:`radial-gradient(circle at 20% 0%, #1c2b45 0%, ${C.bg} 55%)`,minHeight:"100vh",color:C.text,paddingBottom:90}}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap');
+        @keyframes spin { to { transform: rotate(360deg); } }
+        * { box-sizing: border-box; }
+        button:disabled { cursor: not-allowed; }
+      `}</style>
+      {page==="accueil"&&<PageAccueil/>}
+      {page==="garage"&&<PageGarage/>}
+      {page==="jouer"&&<PageJouer/>}
+      {page==="categories"&&<PageCategories/>}
+      {page==="params"&&<PageParams/>}
+      {page==="partie"&&<PagePartie/>}
+      {page!=="partie"&&(
+        <nav style={{position:"fixed",bottom:0,left:0,right:0,background:"rgba(15,20,25,0.95)",backdropFilter:"blur(12px)",borderTop:"1px solid #25344a",display:"flex",justifyContent:"space-around",padding:"10px 0 14px"}}>
+          {NAV.map(n=>(
+            <button key={n.id} onClick={()=>setPage(n.id)} style={{background:"none",border:"none",color:page===n.id?C.accent:C.sub,fontSize:11,fontWeight:600,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:3}}>
+              <span style={{fontSize:20}}>{n.icon}</span>{n.label}
+            </button>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+function Toggle({on,onClick,C}){
+  return <button onClick={onClick} style={{width:50,height:28,borderRadius:20,border:"none",background:on?C.accent:"#33405a",position:"relative",cursor:"pointer",transition:"background 0.2s"}}>
+    <span style={{position:"absolute",top:3,left:on?25:3,width:22,height:22,borderRadius:"50%",background:"#fff",transition:"left 0.2s"}}/>
+  </button>;
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<React.StrictMode><App /></React.StrictMode>);
+  </script>
+</body>
+</html>
